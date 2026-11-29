@@ -62,6 +62,9 @@
     { id: "club", part: "Senior Citizens' & Youth Club", fund: "sadaqah", floors: 10, text: t3("প্রবীণদের সম্মানজনক সময় ও তরুণদের জন্য ইসলামিক ক্লাব।", "Time with dignity for elders and an Islamic club for young people.", "وقت كريم لكبار السن ونادٍ إسلامي للشباب."),
       rooms: [{ n: t3("প্রবীণদের লাউঞ্জ", "Seniors' lounge", "صالة كبار السن"), k: "lounge", t: t3("বই, আলোচনা ও বিশ্রাম।", "Books, conversation and rest.", "الكتب والحديث والراحة.") }, { n: t3("যুব কার্যক্রম হল", "Youth activity hall", "قاعة أنشطة الشباب"), k: "youth", t: t3("খেলাধুলা ও তরুণদের কার্যক্রম।", "Games and youth programmes.", "الألعاب وبرامج الشباب.") }] }
   ];
+  // concept rooms: realistic Blender renders (Poly Haven CC0 assets) replace the procedural 3D rooms
+  var RND = "classroom dining dorm hifz itlab lab lecture library lounge maktab museum office studio training youth".split(" ");
+  B.forEach(function (b) { b.rooms.forEach(function (r) { if (r.k && RND.indexOf(r.k) > -1) { r.img = ["rnd-" + r.k]; r.cg = true; delete r.k; } }); });
   IBT.tourData = B;
   function partOf(b) { var out = null; ((C().masterplan || {}).groups || []).forEach(function (g) { g.parts.forEach(function (p) { if (p.name && p.name.en === b.part) out = p; }); }); return out; }
   function nameOf(b) { var p = partOf(b); return p ? L(p.name) : b.id; }
@@ -72,14 +75,14 @@
   P.tour = function () {
     return '<section class="tour-wrap"><div class="tour" id="tourApp" data-state="map">' +
       '<canvas class="tr-map" aria-label="' + esc(L({ bn: "৩ডি মাস্টারপ্ল্যান", en: "3D master plan", ar: "المخطط ثلاثي الأبعاد" })) + '"></canvas><div class="tr-pins"></div>' +
-      '<div class="tr-view" aria-live="polite"></div>' +
-      '<div class="tr-top"><button type="button" class="tr-back" data-tr="back" hidden>' + icon("prev") + "<span>" + L({ bn: "পেছনে", en: "Back", ar: "رجوع" }) + '</span></button><nav class="tr-crumb"></nav></div>' +
+      '<div class="tr-view" aria-live="polite"></div><div class="tr-nav"></div>' +
+      '<div class="tr-top"><button type="button" class="tr-back" data-tr="back" hidden>' + CHEV(-1) + "<span>" + L({ bn: "পেছনে", en: "Back", ar: "رجوع" }) + '</span></button><nav class="tr-crumb"></nav></div>' +
       '<aside class="tr-card"></aside>' +
       '<div class="tr-intro"><span class="eyebrow">' + L({ bn: "ভার্চুয়াল ট্যুর", en: "Virtual tour", ar: "جولة افتراضية" }) + '</span><h1>' + L({ bn: "ইমাম বুখারী ট্রাস্ট ক্যাম্পাস ঘুরে দেখুন", en: "Walk through the Imam Bukhari Trust campus", ar: "تجوّل في حرم وقف الإمام البخاري" }) + "</h1><p>" + L({ bn: "যেকোনো ভবনে চাপুন, ভেতরে ঢুকে রুমগুলো দেখুন। ঘোরাতে টেনে ধরুন।", en: "Tap any building and step inside its rooms. Drag to look around.", ar: "اضغط على أي مبنى وادخل غرفه. اسحب للنظر حولك." }) + "</p></div>" +
       "</div></section>" +
       '<section class="section tight"><div class="wrap"><div class="sec-head"><div><span class="eyebrow">' + L({ bn: "সব ভবন", en: "All buildings", ar: "كل المباني" }) + '</span><h2 class="h-section">' + L({ bn: "মাস্টারপ্ল্যানের ভবনসমূহ", en: "Buildings in the master plan", ar: "مباني المخطط العام" }) + '</h2></div></div><div class="tr-index">' +
       B.map(function (b, i) { return '<button type="button" class="tr-ix" data-tr-b="' + b.id + '">' + (b.img ? '<img src="' + esc(I(b.img)) + '" alt="" loading="lazy">' : '<span class="tr-ix-3d">' + icon("cube") + "</span>") + "<b>" + (i + 1) + ". " + esc(nameOf(b)) + "</b><small>" + b.rooms.length + " " + L({ bn: "টি রুম", en: "rooms", ar: "غرف" }) + " · " + (b.real ? L({ bn: "আসল নকশা", en: "real design", ar: "تصميم حقيقي" }) : L({ bn: "ধারণা", en: "concept", ar: "تصور" })) + "</small></button>"; }).join("") +
-      '</div><p class="faint tr-note">' + icon("info") + L({ bn: "মাসজিদ ও একাডেমিক কমপ্লেক্সের ছবি আর্কিটেক্টের নকশা থেকে নেওয়া। অন্য ভবন ও রুমের ছবি এবং ৩ডি রুম শুধু ধারণা দেওয়ার জন্য বানানো; এগুলোর নকশা এখনো চূড়ান্ত হয়নি।", en: "Masjid and academic complex images are from the architect's design. Images and 3D rooms for the other buildings are concepts to give an idea; their designs are not final yet.", ar: "صور المسجد والمجمع الأكاديمي من تصميم المعماري، أما المباني الأخرى فتصورات مبدئية لم تُعتمد بعد." }) + "</p></div></section>";
+      '</div><p class="faint tr-note">' + icon("info") + L({ bn: "মাসজিদ ও একাডেমিক কমপ্লেক্সের ছবি আর্কিটেক্টের নকশা থেকে নেওয়া। অন্য ভবন ও রুমের ছবিগুলো শুধু ধারণা দেওয়ার জন্য বানানো রেন্ডার; এগুলোর নকশা এখনো চূড়ান্ত হয়নি।", en: "Masjid and academic complex images are from the architect's design. Images of the other buildings and rooms are concept renders to give an idea; their designs are not final yet.", ar: "صور المسجد والمجمع الأكاديمي من تصميم المعماري، أما المباني الأخرى فتصورات مبدئية لم تُعتمد بعد." }) + "</p></div></section>";
   };
 
   function app() { return $("#tourApp"); }
@@ -91,21 +94,38 @@
     $(".tr-crumb").innerHTML = parts.join('<i aria-hidden="true">›</i>');
     $("[data-tr=back]").hidden = !ST.b;
   }
-  function giveBtn(fund, label) { return '<button type="button" class="btn primary sm" data-give="' + esc(fund) + '" data-label="' + esc(label) + '">' + icon("heart") + U("donate") + "</button>"; }
+  function giveBtn(fund, label, soft) { return '<button type="button" class="btn ' + (soft ? "gold" : "primary") + ' sm" data-give="' + esc(fund) + '" data-label="' + esc(label) + '">' + icon("heart") + U("donate") + "</button>"; }
   function cardMap() {
     $(".tr-card").innerHTML = '<h2>' + L({ bn: "কোথায় যেতে চান?", en: "Where to?", ar: "إلى أين؟" }) + '</h2><div class="tr-list">' + B.map(function (b, i) { return '<button type="button" data-tr-b="' + b.id + '"><i>' + (i + 1) + "</i><span>" + esc(nameOf(b)) + "</span>" + (b.real ? '<em class="ok">' + icon("check") + "</em>" : "") + "</button>"; }).join("") + "</div>";
   }
+  function pad(n) { return h.digits(n < 10 ? "0" + n : String(n)); }
+  function strip(b, act) {
+    return '<div class="tr-strip">' + b.rooms.map(function (r, j) {
+      return '<button type="button" data-tr-r="' + j + '"' + (j === act ? ' aria-current="true"' : "") + '><span class="th">' + (r.img ? '<img src="' + esc(I(r.img[0])) + '" alt="" loading="lazy">' : icon("cube")) + '</span><span class="nm"><i>' + pad(j + 1) + "</i>" + esc(L(r.n)) + "</span></button>";
+    }).join("") + "</div>";
+  }
+  function centreStrip() {
+    var st = $(".tr-strip"), a = st && $("[aria-current=true]", st); if (!a) return;
+    st.scrollTo({ left: a.offsetLeft - st.clientWidth / 2 + a.clientWidth / 2, behavior: "smooth" });
+  }
+  var CHEV = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (d < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7") + '"/></svg>'; };
+  function nav(html) { var n = $(".tr-nav"); if (n) n.innerHTML = html || ""; }
   function cardBld(b) {
     var name = nameOf(b);
-    $(".tr-card").innerHTML = conceptTag(b.real) + "<h2>" + esc(name) + '</h2><p class="tr-meta">' + h.digits(b.floors) + " " + L({ bn: "তলা", en: "storeys", ar: "طوابق" }) + "</p><p>" + T(b.text) + '</p><h3>' + L({ bn: "ভেতরে ঢুকুন", en: "Step inside", ar: "ادخل" }) + '</h3><div class="tr-list rooms">' +
-      b.rooms.map(function (r, i) { return '<button type="button" data-tr-r="' + i + '"><i>' + icon(r.img ? "eye" : "cube") + "</i><span>" + esc(L(r.n)) + "</span></button>"; }).join("") + '</div><div class="tr-act">' + giveBtn(b.fund, name) + (b.id === "masjid" || b.id === "academic" ? '<a class="btn sm" href="#project-ibjmc">' + L({ bn: "প্রকল্পের বিস্তারিত", en: "Project details", ar: "تفاصيل المشروع" }) + h.ARROW + "</a>" : "") + "</div>";
+    $(".tr-card").innerHTML = '<div class="tr-cap"><div class="tr-eye">' + conceptTag(b.real) + '<span class="tr-count">' + h.digits(b.floors) + " " + L({ bn: "তলা", en: "storeys", ar: "طوابق" }) + " · " + h.digits(b.rooms.length) + " " + L({ bn: "টি রুম", en: "rooms", ar: "غرف" }) + '</span></div><h2>' + esc(name) + "</h2><p>" + T(b.text) + '</p><div class="tr-act">' +
+      '<button type="button" class="btn primary sm" data-tr-r="0">' + icon("eye") + L({ bn: "ভেতরে ঢুকুন", en: "Step inside", ar: "ادخل" }) + "</button>" + giveBtn(b.fund, name, true) +
+      (b.id === "masjid" || b.id === "academic" ? '<a class="btn sm ghost-light" href="#project-ibjmc">' + L({ bn: "প্রকল্পের বিস্তারিত", en: "Project details", ar: "تفاصيل المشروع" }) + h.ARROW + "</a>" : "") + "</div></div>" + strip(b, -1);
+    nav("");
   }
   function cardRoom(b, i) {
     var r = b.rooms[i], name = L(r.n), n = b.rooms.length;
-    $(".tr-card").innerHTML = conceptTag(b.real && !!r.img) + "<h2>" + esc(name) + '</h2><p class="tr-meta">' + esc(nameOf(b)) + "</p><p>" + T(r.t) + "</p>" + (r.k ? '<p class="faint tr-how">' + icon("eye") + L({ bn: "টেনে চারদিকে দেখুন, স্ক্রল করে কাছে-দূরে।", en: "Drag to look around; scroll to zoom.", ar: "اسحب للنظر حولك ومرّر للتكبير." }) + "</p>" : "") +
+    $(".tr-card").innerHTML = '<div class="tr-cap"><div class="tr-eye">' + conceptTag(b.real && !!r.img && !r.cg) + '<span class="tr-count"><b>' + pad(i + 1) + "</b> / " + pad(n) + " · " + esc(nameOf(b)) + "</span></div><h2>" + esc(name) + "</h2><p>" + T(r.t) + "</p>" +
+      (r.k ? '<p class="tr-how">' + icon("eye") + L({ bn: "টেনে চারদিকে দেখুন, স্ক্রল করে কাছে-দূরে।", en: "Drag to look around; scroll to zoom.", ar: "اسحب للنظر حولك ومرّر للتكبير." }) + "</p>" : "") +
       (r.img && r.img.length > 1 ? '<div class="tr-thumbs">' + r.img.map(function (x, j) { return '<button type="button" data-tr-i="' + j + '" aria-pressed="' + (j === ST.ri) + '"><img src="' + esc(I(x)) + '" alt=""></button>'; }).join("") + "</div>" : "") +
-      '<div class="tr-act"><button type="button" class="btn sm" data-tr-r="' + ((i - 1 + n) % n) + '">‹ ' + L({ bn: "আগের রুম", en: "Previous", ar: "السابق" }) + '</button><button type="button" class="btn sm" data-tr-r="' + ((i + 1) % n) + '">' + L({ bn: "পরের রুম", en: "Next", ar: "التالي" }) + " ›</button>" + giveBtn(b.fund, nameOf(b)) + "</div>" +
-      (n < 2 ? "" : '<h3 class="tr-more">' + L({ bn: "এই ভবনের অন্য রুম", en: "Other rooms here", ar: "غرف أخرى هنا" }) + '</h3><div class="tr-list rooms">' + b.rooms.map(function (x, j) { return j === i ? "" : '<button type="button" data-tr-r="' + j + '"><i>' + icon(x.img ? "eye" : "cube") + "</i><span>" + esc(L(x.n)) + "</span></button>"; }).join("") + "</div>");
+      '<div class="tr-act">' + giveBtn(b.fund, nameOf(b), true) + '<button type="button" class="btn sm ghost-light" data-tr="bld">' + L({ bn: "ভবনের সারসংক্ষেপ", en: "Building overview", ar: "نظرة على المبنى" }) + "</button></div></div>" + strip(b, i);
+    nav(n < 2 ? "" : '<button type="button" class="tr-arrow prev" data-tr-r="' + ((i - 1 + n) % n) + '" aria-label="' + esc(L({ bn: "আগের রুম", en: "Previous room", ar: "الغرفة السابقة" })) + '">' + CHEV(-1) + '</button><button type="button" class="tr-arrow next" data-tr-r="' + ((i + 1) % n) + '" aria-label="' + esc(L({ bn: "পরের রুম", en: "Next room", ar: "الغرفة التالية" })) + '">' + CHEV(1) + "</button>");
+    setTimeout(centreStrip, 60);
+    [b.rooms[(i + 1) % n], b.rooms[(i - 1 + n) % n]].forEach(function (x) { if (x && x.img) { var im = new Image(); im.src = I(x.img[0]); } });
   }
   function clearRoom() { if (ROOM) { try { ROOM.destroy(); } catch (e) { } ROOM = null; } }
   function showView(html, cls) {
@@ -118,7 +138,7 @@
   function hideView() { var v = $(".tr-view"); clearRoom(); $$(".tr-layer", v).forEach(function (o) { o.classList.add("out"); setTimeout(function () { o.remove(); }, 700); }); }
 
   function goHome() {
-    ST.b = null; ST.r = null; hideView(); setState("map"); crumb(); cardMap();
+    ST.b = null; ST.r = null; hideView(); setState("map"); crumb(); cardMap(); nav("");
     if (SC) SC.flyTo({ home: true }, 1300, function () { if (SC.resume) SC.resume(); });
   }
   function goBld(id, fromRoom) {
@@ -172,7 +192,21 @@
     else if (a === "bld" && ST.b) goBld(ST.b.id, true);
     else if (a === "back") { if (ST.r != null) goBld(ST.b.id, true); else goHome(); }
   });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && app() && ST.b && !$("#gsheet")) { if (ST.r != null) goBld(ST.b.id, true); else goHome(); } });
+  document.addEventListener("keydown", function (e) {
+    if (!app() || !ST.b || $("#gsheet")) return;
+    if (e.key === "Escape") { if (ST.r != null) goBld(ST.b.id, true); else goHome(); return; }
+    if (ST.r != null && (e.key === "ArrowRight" || e.key === "ArrowLeft") && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "") && !$(".tr-room:focus")) {
+      var n = ST.b.rooms.length, d = (e.key === "ArrowRight") !== (document.dir === "rtl") ? 1 : -1; goRoom((ST.r + d + n) % n);
+    }
+  });
+
+  // swipe between rooms on touch screens
+  var SX = null;
+  document.addEventListener("touchstart", function (e) { SX = app() && ST.r != null && e.target.closest && e.target.closest(".tr-view") && !e.target.closest(".tr-room") ? e.touches[0].clientX : null; }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (SX == null || !ST.b) return; var dx = e.changedTouches[0].clientX - SX; SX = null; if (Math.abs(dx) < 50) return;
+    var n = ST.b.rooms.length, d = (dx < 0) !== (document.dir === "rtl") ? 1 : -1; goRoom((ST.r + d + n) % n);
+  }, { passive: true });
 
   IBT.afterHooks.push(function (route) {
     if (route !== "tour") { clearRoom(); SC = null; return; }
