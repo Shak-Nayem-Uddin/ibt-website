@@ -1546,7 +1546,19 @@
     "img/design-aerial-2.webp",
     "img/design-masjid-front.webp",
     "img/design-night-3.webp",
-    "img/design-corner.webp"
+    "img/design-corner.webp",
+    "img/design-campus-front.webp",
+    "img/design-aerial-3.webp",
+    "img/design-academic-front.webp",
+    "img/design-academic-garden.webp",
+    "img/design-campus-day.webp",
+    "img/design-plaza-2.webp",
+    "img/design-walkway.webp",
+    "img/design-academic-side.webp",
+    "img/design-academic-low.webp",
+    "img/design-masjid-detail.webp",
+    "img/design-academic-day.webp",
+    "img/design-academic-corner.webp"
    ],
    "gallery": [
     "img/construction-materials.webp",
@@ -1561,6 +1573,7 @@
     "img/construction-formwork.webp",
     "img/construction-structure.webp",
     "img/first-prayer.webp",
+    "img/site-prayer-2.webp",
     "img/scholars-visit.webp",
     "img/scholars-visit-group.webp"
    ],
@@ -8457,7 +8470,7 @@
   {
    "id": "winter",
    "icon": "heart",
-   "image": "img/winter-2024-distribution.webp",
+   "image": "img/winter-2026-children.webp",
    "fund": "winter",
    "stat": "400+",
    "title": {
@@ -8501,7 +8514,7 @@
   {
    "id": "relief",
    "icon": "relief",
-   "image": "img/relief-flood-1.webp",
+   "image": "img/flood-2024-relief-2.webp",
    "fund": "relief",
    "stat": "100+",
    "title": {
@@ -8523,7 +8536,7 @@
   {
    "id": "qurbani",
    "icon": "heart",
-   "image": "",
+   "image": "img/qurbani-2026-1.webp",
    "fund": "sadaqah",
    "stat": "90+",
    "title": {
@@ -9184,6 +9197,54 @@
       "en": "Seminar hall",
       "ar": "قاعة الندوات"
      }
+    ],
+    [
+     "img/int-masjid-hall-2.webp",
+     {
+      "bn": "সালাতের মূল হল",
+      "en": "Main prayer hall",
+      "ar": "قاعة الصلاة الرئيسية"
+     }
+    ],
+    [
+     "img/int-masjid-hall-3.webp",
+     {
+      "bn": "সালাতের হল: ভিন্ন দৃষ্টিকোণ",
+      "en": "Prayer hall, another view",
+      "ar": "قاعة الصلاة من زاوية أخرى"
+     }
+    ],
+    [
+     "img/int-masjid-hall-4.webp",
+     {
+      "bn": "সালাতের হলের অভ্যন্তর",
+      "en": "Inside the prayer hall",
+      "ar": "داخل قاعة الصلاة"
+     }
+    ],
+    [
+     "img/int-masjid-library-2.webp",
+     {
+      "bn": "লাইব্রেরির পাঠকক্ষ",
+      "en": "Library reading area",
+      "ar": "قاعة القراءة في المكتبة"
+     }
+    ],
+    [
+     "img/int-masjid-library-3.webp",
+     {
+      "bn": "লাইব্রেরি: বইয়ের তাক",
+      "en": "Library stacks",
+      "ar": "رفوف المكتبة"
+     }
+    ],
+    [
+     "img/int-masjid-seminar-2.webp",
+     {
+      "bn": "সেমিনার রুম",
+      "en": "Seminar room",
+      "ar": "غرفة الندوات"
+     }
     ]
    ],
    "academic": [
@@ -9225,6 +9286,30 @@
       "bn": "অভ্যর্থনা",
       "en": "Reception",
       "ar": "الاستقبال"
+     }
+    ],
+    [
+     "img/int-acad-dining.webp",
+     {
+      "bn": "ডাইনিং",
+      "en": "Dining hall",
+      "ar": "قاعة الطعام"
+     }
+    ],
+    [
+     "img/int-acad-parents.webp",
+     {
+      "bn": "অভিভাবকদের অপেক্ষাকক্ষ",
+      "en": "Parents' waiting area",
+      "ar": "منطقة انتظار أولياء الأمور"
+     }
+    ],
+    [
+     "img/int-acad-lounge.webp",
+     {
+      "bn": "অতিথি লাউঞ্জ",
+      "en": "Guest lounge",
+      "ar": "صالة الضيوف"
      }
     ]
    ]

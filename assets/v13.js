@@ -124,11 +124,11 @@
     if (g[0] === "projects") g[2] = [["projects", "nav_all_projects"], ["project-ibjmc", "nav_campus"], ["future", "nav_future"], ["project-model-village", "nav_model_village"], ["funds", "nav_funds"]];
   });
   var STIMG = {
-    education: ["img/model-madrasa.webp", "img/teachers-training.webp", "img/halaqa-class.webp"],
-    dawah: ["img/chairman-speech.webp", "img/program-women.webp", "img/halaqa-class.webp"],
-    research: ["img/sunnah-conference-2024.webp", "img/program-corporate.webp", "img/scholars-visit-group.webp"],
-    welfare: ["img/winter-2024-distribution.webp", "img/doc-iftar.webp", "img/winter-2024-queue.webp", "img/flood-2024-rehab-feni.webp"],
-    community: ["img/event-gettogether.webp", "img/program-women-children.webp", "img/first-prayer.webp"]
+    education: ["img/model-madrasa.webp", "img/training-active-1.webp", "img/teachers-training.webp", "img/halaqa-class.webp"],
+    dawah: ["img/chairman-speech.webp", "img/event-speaker.webp", "img/fiqh-session.webp", "img/program-women.webp"],
+    research: ["img/sunnah-conference-2024.webp", "img/event-screen.webp", "img/program-corporate.webp", "img/scholars-visit-group.webp"],
+    welfare: ["img/winter-2026-children.webp", "img/flood-2024-relief-2.webp", "img/qurbani-2026-1.webp", "img/doc-iftar.webp", "img/winter-2024-queue.webp", "img/flood-2024-rehab-feni.webp"],
+    community: ["img/gettogether-3-stage.webp", "img/iftar-ulama-1.webp", "img/event-gettogether.webp", "img/first-prayer.webp"]
   };
 
   /* ---------- placements ---------- */

@@ -199,15 +199,15 @@
     var R = (C().registrations || []).filter(function (r) { return IBT.regStatus(r) === "open"; });
     if (!R.length) return "";
     var ev = R.filter(function (r) { return r.type === "event" && r.closes; })[0], rest = R.filter(function (r) { return r !== ev; }).sort(function (a, b) { var o = { admission: 0, event: 1, course: 2, training: 3, membership: 4 }; return (o[a.type] != null ? o[a.type] : 5) - (o[b.type] != null ? o[b.type] : 5); }).slice(0, 4);
-    var big = ev ? '<a class="now-ev" href="#reg-' + esc(ev.id) + '"><img src="' + esc(h.img(ev.image)) + '" alt="" loading="lazy"><div class="now-ev-in"><span class="live-pill" style="background:#B8912E"><span></span>' + L({ bn: "রেজিস্ট্রেশন চলছে", en: "Registration open", ar: "التسجيل مفتوح" }) + '</span><h3>' + T(ev.title) + '</h3><p>' + (ev.facts || []).slice(0, 2).map(function (f) { return T(f); }).join(" · ") + '</p><div class="cd" data-cd="' + esc(ev.closes) + '"></div><span class="btn primary">' + L({ bn: "রেজিস্ট্রেশন করুন", en: "Register now", ar: "سجّل الآن" }) + h.ARROW + "</span></div></a>" : "";
+    var big = ev ? '<a class="now-ev" href="#reg-' + esc(ev.id) + '"><img src="' + esc(h.img(ev.image)) + '" alt="" loading="lazy"><div class="now-ev-in"><span class="live-pill" style="background:#B8912E"><span></span>' + L({ bn: "রেজিস্ট্রেশন চলছে", en: "Registration open", ar: "التسجيل مفتوح" }) + '</span><h3>' + T(ev.title) + '</h3><p>' + (ev.facts || []).slice(0, 2).map(function (f) { return T(f); }).join(" · ") + '</p><div class="cd" data-evcd="' + esc(ev.closes) + '"></div><span class="btn primary">' + L({ bn: "রেজিস্ট্রেশন করুন", en: "Register now", ar: "سجّل الآن" }) + h.ARROW + "</span></div></a>" : "";
     var cards = rest.map(function (r) { return '<a class="now-c" href="#reg-' + esc(r.id) + '"><span class="ph"><img src="' + esc(h.img(r.image)) + '" alt="" loading="lazy"></span><span class="tx"><small>' + (({ admission: L({ bn: "ভর্তি চলছে", en: "Admission open", ar: "القبول مفتوح" }), membership: L({ bn: "সদস্য হোন", en: "Join", ar: "انضم" }) })[r.type] || L({ bn: "আবেদন চলছে", en: "Open now", ar: "مفتوح" })) + "</small><b>" + T(r.title) + "</b></span>" + h.ARROW + "</a>"; }).join("");
     return '<section class="section tight now-sec"><div class="wrap"><div class="sec-head"><div><span class="eyebrow">' + L({ bn: "এখন চলছে", en: "Happening now", ar: "يجري الآن" }) + '</span><h2 class="h-section">' + L({ bn: "রেজিস্ট্রেশন ও ভর্তি", en: "Registrations & admissions", ar: "التسجيل والقبول" }) + '</h2></div><a class="linkarrow" href="#register">' + L({ bn: "সব দেখুন", en: "See all", ar: "عرض الكل" }) + h.ARROW + '</a></div><div class="now-grid">' + big + '<div class="now-list">' + cards + "</div></div></div></section>";
   }
   var cdTimer = 0;
   function tickCd() {
-    var els = $$("[data-cd]"); if (!els.length) { clearInterval(cdTimer); cdTimer = 0; return; }
+    var els = $$("[data-evcd]"); if (!els.length) { clearInterval(cdTimer); cdTimer = 0; return; }
     els.forEach(function (el) {
-      var end = new Date(el.dataset.cd + "T06:30:00+06:00"), d = Math.max(0, end - new Date()), D = Math.floor(d / 864e5), Hh = Math.floor(d / 36e5) % 24, M = Math.floor(d / 6e4) % 60, S = Math.floor(d / 1e3) % 60;
+      var end = new Date(el.dataset.evcd + "T06:30:00+06:00"), d = Math.max(0, end - new Date()), D = Math.floor(d / 864e5), Hh = Math.floor(d / 36e5) % 24, M = Math.floor(d / 6e4) % 60, S = Math.floor(d / 1e3) % 60;
       var lab = { bn: ["দিন", "ঘণ্টা", "মিনিট", "সেকেন্ড"], en: ["days", "hours", "min", "sec"], ar: ["يوم", "ساعة", "دقيقة", "ثانية"] }[st.lang];
       el.innerHTML = [D, Hh, M, S].map(function (v, i) { return "<span><b>" + h.digits(String(v).padStart(2, "0")) + "</b><small>" + lab[i] + "</small></span>"; }).join("");
     });
@@ -234,7 +234,7 @@
     if (route === "home" && !$(".now-sec")) {
       var anchorS = $(".intro-sec") || ($(".facts") && $(".facts").closest("section"));
       if (anchorS) anchorS.insertAdjacentHTML("afterend", nowSection());
-      tickCd(); if (!cdTimer && $("[data-cd]")) cdTimer = setInterval(tickCd, 1000);
+      tickCd(); if (!cdTimer && $("[data-evcd]")) cdTimer = setInterval(tickCd, 1000);
     }
     var fj = $(".ft-join"); if (fj) fj.style.display = route === "home" ? "none" : "";
     if (route === "home" && joinUrl() && !$(".join-band")) {
