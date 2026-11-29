@@ -179,11 +179,7 @@
     ST = { b: null, r: null, ri: 0 }; mountMap();
   });
 
-  // menu + a call to action on the future page and project page
+  // menu entry only: 3D content lives on #tour alone
   (IBT.NAVG || []).forEach(function (g) { if (g[0] === "projects" && !g[2].some(function (c) { return c[0] === "tour"; })) g[2].splice(1, 0, ["tour", "nav_tour"]); });
-  IBT.afterHooks.push(function (route) {
-    if ((route !== "future" && route !== "project-ibjmc") || $("#main .tr-cta")) return;
-    var at = $("#main #future-film") || $("#main section:nth-of-type(2)"); if (!at) return;
-    at.insertAdjacentHTML("beforebegin", '<section class="section tight tr-cta"><div class="wrap"><a class="tr-cta-in" href="#tour"><img src="' + esc(I("tour-taibah")) + '" alt=""><div><span class="eyebrow">' + L({ bn: "নতুন · ভার্চুয়াল ট্যুর", en: "New · virtual tour", ar: "جديد · جولة افتراضية" }) + "</span><h2>" + L({ bn: "পুরো ক্যাম্পাস ঘুরে দেখুন, ভবনের ভেতরে ঢুকুন", en: "Tour the whole campus and step inside the buildings", ar: "تجوّل في الحرم وادخل المباني" }) + "</h2><span class=\"btn primary\">" + icon("cube") + L({ bn: "ট্যুর শুরু করুন", en: "Start the tour", ar: "ابدأ الجولة" }) + h.ARROW + "</span></div></a></div></section>");
-  });
+
 })();
