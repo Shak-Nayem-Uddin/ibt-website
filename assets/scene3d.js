@@ -95,6 +95,8 @@
       for (var dx = -72; dx <= 72; dx += 3.2) { if (Math.abs(dx - 22.35) < 2) continue; var dm0 = new THREE.Mesh(dashG, markMat); dm0.position.set(dx, 0.05, r[0]); root.add(dm0); }
     });
     var vr = add(new THREE.Mesh(G(new THREE.BoxGeometry(3.0, 0.04, 70)), roadMat)); vr.position.set(22.35, 0.021, 0);
+    // the two short roads on either side of the IBT block (Taibah side, and east of the playground), as on the site map
+    [[-25.67, 1.8], [2.85, 1.6]].forEach(function (r) { var sr = add(new THREE.Mesh(G(new THREE.BoxGeometry(r[1], 0.04, 24.5)), roadMat)); sr.position.set(r[0], 0.021, -0.1); });
     for (var dz = -33; dz <= 33; dz += 3.2) { var dv = new THREE.Mesh(dashV, markMat); dv.position.set(22.35, 0.05, dz); root.add(dv); }
     var trunkMat = M(pal.trunk), leafMats = pal.tree.map(function (c) { return M(c, { roughness: 0.95, flatShading: true }); });
     var trunkG = G(new THREE.CylinderGeometry(0.09, 0.13, 0.9, 6)), leafG = G(new THREE.IcosahedronGeometry(0.75, 0));
@@ -104,6 +106,9 @@
     }
     for (var t = -70; t <= 70; t += 4.6) { if (Math.abs(t - 22.35) < 3) continue; tree(t, -9.7, 0.95 + ((t * 7) % 3) * 0.06); tree(t + 2.3, -15.3, 0.9 + ((t * 5) % 4) * 0.05); }
 
+    // the Dhaleshwari river along the south edge, with a sandy bank
+    var bank = add(new THREE.Mesh(G(new THREE.PlaneGeometry(420, 2.4)), M(theme === "dark" ? 0x4a4234 : 0xd8c9a3, { roughness: 1 }))); bank.rotation.x = -Math.PI / 2; bank.position.set(0, 0.006, 34.6);
+    var water = add(new THREE.Mesh(G(new THREE.PlaneGeometry(420, 40)), M(theme === "dark" ? 0x1f3f4a : 0x7fa9b8, { roughness: 0.25, metalness: 0.15 }))); water.rotation.x = -Math.PI / 2; water.position.set(0, 0.008, 55.8);
     // neighbourhood (context) as plastered blocks, one draw call
     var ctxMat = M(pal.ctxTint, { map: dayTex, emissiveMap: nightTex, emissive: lin(0xffffff), emissiveIntensity: pal.night * 0.55, roughness: 0.92 });
     var cb = new Boxes(), pads = new Boxes();
@@ -115,6 +120,9 @@
     if (cb.p.length) { add(new THREE.Mesh(G(cb.geo(THREE)), ctxMat), true); add(new THREE.Mesh(G(pads.geo(THREE)), walkMat)); }
 
     var roofs = [];
+    var fieldMat = M(theme === "dark" ? 0x2f5a3e : 0x5f9a4c, { roughness: 1 }), stripeMat = M(theme === "dark" ? 0x376747 : 0x6caa57, { roughness: 1 }), markMat = M(0xf4f2ea, { roughness: 0.6 });
+    var brickMat = M(theme === "dark" ? 0x8a4a3a : 0xb5583e, { map: dayTex, emissiveMap: nightTex, emissive: lin(0xffffff), emissiveIntensity: pal.night * 0.6, roughness: 0.85 });
+    var portalMat = M(theme === "dark" ? 0xb9c4bd : 0xf3efe6, { roughness: 0.55 }), doorMat = M(0x1d2b2a, { roughness: 0.3, metalness: 0.2 });
     var FH = 0.85, groups = {}, pickables = [], groupMats = {}, labelAnchor = {}, partAnchor = [];
     var concrete = M(pal.concrete, { roughness: 0.95 }), ghost = M(pal.ghost, { transparent: true, opacity: pal.ghostOp, roughness: 0.15, metalness: 0.1, depthWrite: false }), ghostEdge = L(pal.ghostEdge, pal.ghostEdgeOp);
     var domeMat = M(pal.dome, { roughness: 0.35, metalness: 0.25 }), rebar = L(0x5a4a3a, 0.9), craneMat = M(0xd9a441, { roughness: 0.6, metalness: 0.3 });
@@ -143,14 +151,56 @@
       gp.parts.forEach(function (p) {
         var y = 0;
         if (p.kind === "ground") {
-          var f = new THREE.Mesh(G(new THREE.BoxGeometry(p.w * 0.92, 0.08, p.d * 0.92)), lawnMat); f.position.set(p.x, 0.04, p.z); f.receiveShadow = true; grp.add(pick(f, gp.id));
-          var le = new THREE.LineSegments(G(new THREE.EdgesGeometry(new THREE.BoxGeometry(p.w * 0.62, 0.01, p.d * 0.62))), L(0xffffff, 0.85)); le.position.set(p.x, 0.1, p.z); grp.add(le);
-          roofs.push({ grp: grp, x: p.x, z: p.z, w: p.w * 0.6, d: p.d * 0.3, y: 0.1, name: p.name || "" });
+          // a road between the masjid-academic plot and the playground (entrances face the field across it)
+          var rw = 1.5, rx = p.x - p.w / 2 + rw / 2, z0 = -12.35, z1 = 12.14;
+          var pr = new THREE.Mesh(G(new THREE.BoxGeometry(rw, 0.04, z1 - z0)), roadMat); pr.position.set(rx, 0.022, (z0 + z1) / 2); pr.receiveShadow = true; grp.add(pr);
+          for (var dz = z0 + 1.2; dz < z1 - 0.6; dz += 2.6) { var dsh = new THREE.Mesh(dashV, markMat); dsh.position.set(rx, 0.05, dz); grp.add(dsh); }
+          var fw = p.w - rw - 1.2, fd2 = p.d * 0.9, fx = p.x + rw / 2 + 0.1, fz = p.z;
+          var f = new THREE.Mesh(G(new THREE.BoxGeometry(fw, 0.08, fd2)), fieldMat); f.position.set(fx, 0.04, fz); f.receiveShadow = true; grp.add(pick(f, gp.id));
+          for (var st2 = 0; st2 < 8; st2 += 2) { var sp2 = new THREE.Mesh(G(new THREE.BoxGeometry(fw * 0.86, 0.01, fd2 * 0.86 / 8)), stripeMat); sp2.position.set(fx, 0.085, fz - fd2 * 0.43 + (st2 + 0.5) * fd2 * 0.86 / 8); grp.add(sp2); }
+          var pw = fw * 0.78, pd = fd2 * 0.82, wl = L(0xffffff, 0.95), pts = [];
+          function seg(a, b, c, d2) { pts.push(new THREE.Vector3(fx + a, 0.1, fz + b), new THREE.Vector3(fx + c, 0.1, fz + d2)); }
+          seg(-pw / 2, -pd / 2, pw / 2, -pd / 2); seg(pw / 2, -pd / 2, pw / 2, pd / 2); seg(pw / 2, pd / 2, -pw / 2, pd / 2); seg(-pw / 2, pd / 2, -pw / 2, -pd / 2);
+          seg(-pw / 2, 0, pw / 2, 0);
+          [-1, 1].forEach(function (sg) { var bx2 = pw * 0.44, bd = pd * 0.16; seg(-bx2, sg * pd / 2, -bx2, sg * (pd / 2 - bd)); seg(-bx2, sg * (pd / 2 - bd), bx2, sg * (pd / 2 - bd)); seg(bx2, sg * (pd / 2 - bd), bx2, sg * pd / 2); });
+          for (var ci = 0; ci < 32; ci++) { var a1 = ci / 32 * Math.PI * 2, a2 = (ci + 1) / 32 * Math.PI * 2, cr = Math.min(pw, pd) * 0.13; seg(Math.cos(a1) * cr, Math.sin(a1) * cr, Math.cos(a2) * cr, Math.sin(a2) * cr); }
+          grp.add(new THREE.LineSegments(G(new THREE.BufferGeometry().setFromPoints(pts)), wl));
+          [-1, 1].forEach(function (sg) { var gl = new THREE.Mesh(G(new THREE.BoxGeometry(pw * 0.14, 0.5, 0.08)), M(0xffffff, { roughness: 0.5 })); gl.position.set(fx, 0.3, fz + sg * (pd / 2 + 0.05)); gl.castShadow = !low; grp.add(gl); });
+          roofs.push({ grp: grp, x: fx, z: fz, w: fw * 0.6, d: fd2 * 0.22, y: 0.11, name: p.name || "" });
           return;
         }
-        if (p.floors && p.floors.length) {
+        if (p.floors && p.floors.length && opts.vision) {
+          // the complete design (as in the architect's renders): brick masjid with a white arched portal facing the field; U-shaped academic building
+          var nF = p.floors.length, bx3 = new Boxes(), yy = 0;
+          var plinth = new THREE.Mesh(G(new THREE.BoxGeometry(p.w + 1.4, 0.12, p.d + 1.4)), walkMat); plinth.position.set(p.x, 0.06, p.z); plinth.receiveShadow = true; grp.add(plinth);
+          if (p.kind === "masjid") {
+            for (var q1 = 0; q1 < nF; q1++) { bx3.add(p.x, 0.12 + yy, p.z, p.w, FH * 1.15, p.d, 1.0); yy += FH * 1.15; }
+            var mb = new THREE.Mesh(G(bx3.geo(THREE)), brickMat); mb.castShadow = !low; mb.receiveShadow = true; grp.add(pick(mb, gp.id));
+            y = 0.12 + yy;
+            var pz = p.z, pwid = Math.min(3.6, p.d * 0.42), front = p.x + p.w / 2;
+            var por = new THREE.Mesh(G(new THREE.BoxGeometry(0.5, y + 0.5, pwid)), portalMat); por.position.set(front + 0.2, (y + 0.5) / 2, pz); por.castShadow = !low; grp.add(pick(por, gp.id));
+            var dh = y * 0.42, dw = pwid * 0.46;
+            var door = new THREE.Mesh(G(new THREE.BoxGeometry(0.08, dh, dw)), doorMat); door.position.set(front + 0.47, 0.12 + dh / 2, pz); grp.add(door);
+            var arch = new THREE.Mesh(G(new THREE.CylinderGeometry(dw / 2, dw / 2, 0.08, 24, 1, false, 0, Math.PI)), doorMat); arch.rotation.z = Math.PI / 2; arch.rotation.y = Math.PI / 2; arch.position.set(front + 0.47, 0.12 + dh, pz); grp.add(arch);
+            for (var fi = 0; fi < 6; fi++) { var fin = new THREE.Mesh(G(new THREE.BoxGeometry(0.06, y * 0.5, 0.12)), portalMat); fin.position.set(front + 0.47, y * 0.68, pz - pwid * 0.36 + fi * pwid * 0.144); grp.add(fin); }
+            var par = new THREE.Mesh(G(new THREE.BoxGeometry(p.w + 0.1, 0.22, p.d + 0.1)), portalMat); par.position.set(p.x, y + 0.11, p.z); grp.add(par); y += 0.22;
+          } else {
+            // U-shape opening towards the playground (+x): back bar plus two wings, open court in front
+            var back = Math.min(3.2, p.w * 0.38), wing = Math.min(3.0, p.d * 0.33);
+            for (var q2 = 0; q2 < nF; q2++) {
+              bx3.add(p.x - p.w / 2 + back / 2, 0.12 + yy, p.z, back, FH, p.d, 1.15);
+              bx3.add(p.x + back / 2, 0.12 + yy, p.z - p.d / 2 + wing / 2, p.w - back, FH, wing, 1.15);
+              bx3.add(p.x + back / 2, 0.12 + yy, p.z + p.d / 2 - wing / 2, p.w - back, FH, wing, 1.15);
+              yy += FH;
+            }
+            var ab = new THREE.Mesh(G(bx3.geo(THREE)), facadeMat); ab.castShadow = !low; ab.receiveShadow = true; grp.add(pick(ab, gp.id));
+            [[-p.d / 2 + 0.05], [p.d / 2 - 0.05]].forEach(function (zz) { var acc = new THREE.Mesh(G(new THREE.BoxGeometry(0.4, 0.12 + yy, 0.12)), brickMat); acc.position.set(p.x + p.w / 2 - 0.2, (0.12 + yy) / 2, p.z + zz[0]); grp.add(acc); });
+            var court = new THREE.Mesh(G(new THREE.BoxGeometry(p.w - back - 0.2, 0.02, p.d - 2 * wing - 0.2)), lawnMat); court.position.set(p.x + back / 2, 0.13, p.z); grp.add(court);
+            y = 0.12 + yy;
+          }
+        } else if (p.floors && p.floors.length) {
           // construction site: soil pad, foundation, cast floors as a concrete frame, the rest as a glass outline of the design
-          var site = new THREE.Mesh(G(new THREE.BoxGeometry(p.w + 3.2, 0.06, p.d + 3.2)), soilMat); site.position.set(p.x, 0.03, p.z); site.receiveShadow = true; grp.add(site);
+          var site = new THREE.Mesh(G(new THREE.BoxGeometry(p.w + 1.8, 0.06, p.d + 1.8)), soilMat); site.position.set(p.x, 0.03, p.z); site.receiveShadow = true; grp.add(site);
           var fd = p.foundation || "done";
           if (fd === "done") { var pad = new THREE.Mesh(G(new THREE.BoxGeometry(p.w + 0.4, 0.22, p.d + 0.4)), concrete); pad.position.set(p.x, 0.11, p.z); pad.receiveShadow = true; grp.add(pick(pad, gp.id)); y = 0.22; }
           else {
@@ -169,8 +219,8 @@
           var rf = new THREE.Mesh(G(new THREE.BoxGeometry(p.w - (p.kind === "tower" ? 0.5 : 0) + 0.1, 0.12, p.d - (p.kind === "tower" ? 0.5 : 0) + 0.1)), concrete); rf.position.set(p.x, y + 0.06, p.z); grp.add(rf);
         }
         outline(grp, gp.id, p.w, y, p.d, p.x, p.z);
-        roofs.push({ grp: grp, x: p.x, z: p.z, w: p.w - (p.kind === "tower" ? 0.5 : 0), d: p.d - (p.kind === "tower" ? 0.5 : 0), y: y + (p.floors && p.floors.length ? 0.02 : 0.13), name: p.name || gp.label || "", masjid: p.kind === "masjid" });
-        if (p.kind === "masjid") {
+        roofs.push({ grp: grp, x: p.x, z: p.z, w: p.w - (p.kind === "tower" ? 0.5 : 0), d: p.d - (p.kind === "tower" ? 0.5 : 0), y: y + (p.floors && p.floors.length ? 0.02 : 0.13), name: p.name || gp.label || "", masjid: p.kind === "masjid" && !opts.vision });
+        if (p.kind === "masjid" && !opts.vision) {
           var r = Math.min(p.w, p.d) * 0.26, finished = (p.floors || []).every(function (s) { return s === "done"; });
           var dm = new THREE.Mesh(G(new THREE.SphereGeometry(r, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2)), finished ? domeMat : ghost); dm.position.set(p.x, y, p.z); dm.renderOrder = 2; grp.add(pick(dm, gp.id));
           var de = new THREE.LineSegments(G(new THREE.EdgesGeometry(dm.geometry, 25)), ghostEdge); de.position.copy(dm.position); grp.add(de);

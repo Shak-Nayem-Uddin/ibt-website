@@ -26,9 +26,9 @@
      "show": true,
      "link": "#reg-get-together-2026",
      "text": {
-      "bn": "১৬ ডিসেম্বর বার্ষিক দ্বীনি ফ্যামিলি গেট-টুগেদার · রেজিস্ট্রেশন চলছে",
-      "en": "16 Dec Family Get-Together · registration open",
-      "ar": "اللقاء العائلي 16 ديسمبر · التسجيل مفتوح"
+      "bn": "২৪ জানুয়ারি ২০২৭ বার্ষিক দ্বীনি ফ্যামিলি গেট-টুগেদার · রেজিস্ট্রেশন চলছে",
+      "en": "24 Jan 2027 Family Get-Together · registration open",
+      "ar": "اللقاء العائلي 24 يناير 2027 · التسجيل مفتوح"
      }
     },
     "contact": {
@@ -178,20 +178,29 @@
       "kind": "photo"
      },
      {
-      "image": "img/halaqa-class.webp",
+      "image": "img/gettogether-3-stage.webp",
       "caption": {
-       "bn": "কুল্লিয়াতুল কুরআনে ক্লাস",
-       "en": "A class at Kulliyatul Quran",
-       "ar": "درس في كلية القرآن"
+       "bn": "বার্ষিক দ্বীনি ফ্যামিলি গেট-টুগেদার",
+       "en": "Annual family get-together",
+       "ar": "اللقاء العائلي السنوي"
       },
       "kind": "photo"
      },
      {
-      "image": "img/construction-structure.webp",
+      "image": "img/training-active-1.webp",
       "caption": {
-       "bn": "নির্মাণকাজ, নিউ ঢাকা সিটি",
-       "en": "Construction at New Dhaka City",
-       "ar": "أعمال البناء في مدينة دكا الجديدة"
+       "bn": "সক্রিয় শিক্ষণ পদ্ধতি প্রশিক্ষণ",
+       "en": "Active-learning training",
+       "ar": "تدريب على التعلم النشط"
+      },
+      "kind": "photo"
+     },
+     {
+      "image": "img/construction-masjid-2026-10.webp",
+      "caption": {
+       "bn": "মাসজিদের নির্মাণকাজ, নিউ ঢাকা সিটি",
+       "en": "Masjid construction at New Dhaka City",
+       "ar": "بناء المسجد في مدينة دكا الجديدة"
       },
       "kind": "photo"
      }

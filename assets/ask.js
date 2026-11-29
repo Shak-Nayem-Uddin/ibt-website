@@ -33,7 +33,20 @@
     var w = s.split(/\s+/).filter(Boolean).map(function (x) { for (var i = 0; i < SYN.length; i++) if (x.indexOf(SYN[i][0]) === 0) return SYN[i][1] + x.slice(SYN[i][0].length); return x; });
     return w.join(" ");
   }
+  // question words, pronouns and fillers that say nothing about the subject
+  ["কেন", "কখন", "কোথায়", "কোথায়", "কত", "কতটুকু", "কোনো", "কোনটি", "কে", "কাকে", "যদি", "তাহলে", "তবে", "আমি", "আমার", "আমাদের", "আমরা", "তুমি", "আপনি", "আপনার", "সে", "তার", "তারা", "তাদের", "এটা", "এটি", "সেটা", "এই", "সেই", "ঐ", "না", "নাকি", "হয়", "হয়", "হচ্ছে", "হলে", "হবে", "কিনা", "কি না", "দিয়ে", "দিয়ে", "থেকে", "পর্যন্ত", "মধ্যে", "উপর", "নিয়ে", "নিয়ে", "সাথে", "সঙ্গে", "বা", "অথবা", "জানতে", "চাই", "বলুন", "দয়া", "দয়া", "করে", "প্রশ্ন", "উত্তর", "ইসলামে", "ইসলামের", "শরীয়তে", "how", "why", "when", "where", "which", "who", "are", "was", "be", "with", "about", "allowed", "permissible", "islam", "islamic", "should", "does", "if", "or", "an", "this", "that", "me", "we", "you", "there", "any", "from", "by", "at", "question"].forEach(function (w) { STOP[w] = 1; });
+  var SUF = ["গুলোর", "গুলো", "গুলি", "দেরকে", "দের", "েরকে", "েদের", "ের", "কে", "েতে", "তে", "টির", "টি", "টা", "ে", "য়", "য়"];
+  [["ক্বসর", "কসর"], ["কসরের", "কসর"], ["সেজদা", "সিজদা"], ["সিজদাহ", "সিজদা"], ["সাজদা", "সিজদা"], ["সহু", "সাহু"], ["সোনা", "স্বর্ণ"], ["সোনার", "স্বর্ণ"], ["অলংকার", "গহনা"], ["অলঙ্কার", "গহনা"], ["গয়না", "গহনা"], ["গয়না", "গহনা"], ["যাকাহ", "যাকাত"], ["jewelry", "jewellery"], ["zakah", "zakat"], ["salat", "prayer"], ["salah", "prayer"], ["fasting", "fast"], ["ওজু", "ওযু"], ["অযু", "ওযু"]].forEach(function (x) { SYN.push(x); });
+  ["নিয়ম", "নিয়ম", "নিয়মাবলি", "নিয়মাবলী", "সম্পর্কিত", "ব্যাপারে", "বিষয়ে", "বিষয়ে", "নেওয়া", "দেওয়া", "নেয়া", "দেয়া", "যাবে", "পারবে", "পারব", "পারি", "rule", "rules", "regarding"].forEach(function (w) { STOP[w] = 1; });
+  function stem(w) {
+    if (/^[a-z]+$/.test(w)) return w.length > 4 ? w.replace(/(ing|ed|es|s)$/, "") : w;
+    for (var i = 0; i < SUF.length; i++) { var x = SUF[i]; if (w.length - x.length >= 2 && w.slice(-x.length) === x) return w.slice(0, -x.length); }
+    return w;
+  }
   function terms(q) { return norm(q).split(" ").filter(function (w) { return w.length > 1 && !STOP[w]; }); }
+  function stems(q) { var out = []; terms(q).forEach(function (w) { var st2 = stem(w); if (st2.length > 1 && !STOP[st2] && out.indexOf(st2) < 0) out.push(st2); }); return out; }
+  var DF = {}, NDOC = 1;
+  function idf(t) { return Math.log(1 + NDOC / (1 + (DF[t] || 0))); }
 
   /* ---------- index ---------- */
   var DB = null, loading = null;
@@ -41,7 +54,11 @@
     if (DB) return Promise.resolve(DB);
     if (loading) return loading;
     loading = fetch("data/qa.json?d=" + new Date().toISOString().slice(0, 10)).then(function (r) { if (!r.ok) throw new Error("qa"); return r.json(); }).then(function (j) {
-      j.items.forEach(function (it) { it.n = " " + norm(it[2]) + " "; });
+      j.items.forEach(function (it) {
+        it.n = " " + norm(it[2]) + " ";
+        var seen = {}; it.s = " " + it.n.trim().split(" ").map(function (w) { var x = stem(w); if (!seen[x]) { seen[x] = 1; DF[x] = (DF[x] || 0) + 1; } return x; }).join(" ") + " ";
+      });
+      NDOC = j.items.length;
       DB = j; return j;
     });
     loading.catch(function () { loading = null; });
@@ -52,25 +69,41 @@
     return st.lang === "bn" ? ["iqa-bn", "iqa-en", "iw-en"] : ["iqa-en", "iw-en", "iqa-bn"];
   }
   function ls(k, v) { return h.ls(k, v); }
-  function search(q, srcs, limit) {
-    var t = terms(q); if (!t.length || !DB) return [];
-    var allow = {}; srcs.forEach(function (s) { allow[s] = 1; });
-    var out = [];
+  // ranks by how much of the question a title answers: rare words count more, all words and the exact
+  // phrase in order count most; returns [{it, cov}] best first (cov = share of the question matched)
+  function rank(q, srcs, limit) {
+    var t = stems(q); if (!t.length || !DB) return [];
+    var allow = {}; srcs.forEach(function (x) { allow[x] = 1; });
+    var W = t.map(idf), tot = W.reduce(function (a, b) { return a + b; }, 0) || 1, nq = " " + norm(q) + " ", out = [];
+    var pairs = []; for (var k = 0; k + 1 < t.length; k++) pairs.push(" " + t[k] + " " + t[k + 1]);
     for (var i = 0; i < DB.items.length; i++) {
       var it = DB.items[i]; if (!allow[it[0]]) continue;
-      var s = 0, hit = 0;
-      for (var k = 0; k < t.length; k++) {
-        var w = t[k], p = it.n.indexOf(" " + w);
-        if (p >= 0) { hit++; s += w.length > 3 ? 3 : 2; if (it.n.indexOf(" " + w + " ") >= 0) s += 1; }
-        else if (w.length > 4 && it.n.indexOf(w.slice(0, w.length - 1)) >= 0) { hit++; s += 1; }
-      }
+      var got = 0, hit = 0;
+      for (var j = 0; j < t.length; j++) if (has(it.s, t[j])) { got += W[j]; hit++; }
       if (!hit) continue;
-      if (hit === t.length) s += 4 + t.length;
-      s += (srcs.length - srcs.indexOf(it[0])) * 0.15;
-      out.push([s, it]);
+      var cov = got / tot, sc = got * (0.4 + cov * cov);
+      if (hit === t.length) sc += 2 + t.length;
+      for (var pq = 0; pq < pairs.length; pq++) if (it.s.indexOf(pairs[pq]) >= 0) sc += 1.5;
+      if (nq.length > 6 && it.n.indexOf(nq.trim()) >= 0) sc += 6;
+      sc -= Math.max(0, it[2].length - 60) / 220;
+      sc += (srcs.length - srcs.indexOf(it[0])) * 0.12;
+      out.push({ s: sc, it: it, cov: cov });
     }
-    out.sort(function (a, b) { return b[0] - a[0]; });
-    return out.slice(0, limit || 40).map(function (x) { return x[1]; });
+    out.sort(function (a, b) { return b.s - a.s; });
+    return out.slice(0, limit || 40);
+  }
+  // the word appears as a whole word, or with at most a two-letter ending (মাহর must not match মাহরাম)
+  var ENDS = { "": 1, "র": 1, "ও": 1, "ই": 1, "য়": 1, "য়": 1, "ে": 1, "টি": 1, "টা": 1, "রা": 1, "কে": 1, "তে": 1, "ানা": 1, "s": 1, "es": 1, "ed": 1, "ing": 1, "'s": 1 };
+  function has(str, w) {
+    var p = str.indexOf(" " + w), L2 = w.length + 1;
+    while (p >= 0) { var e = str.indexOf(" ", p + L2); if (ENDS[str.slice(p + L2, e)]) return true; p = str.indexOf(" " + w, p + 1); }
+    return false;
+  }
+  function search(q, srcs, limit) { return rank(q, srcs, limit).map(function (x) { return x.it; }); }
+  function topicOf(q) {
+    var n = " " + norm(q) + " ", best = null, bs = 0;
+    TOPICS.forEach(function (t) { var s2 = 0; norm(t[3]).split(" ").forEach(function (w) { if (w.length > 1 && n.indexOf(" " + w) >= 0) s2++; }); if (s2 > bs) { bs = s2; best = t; } });
+    return best;
   }
   function hl(title, q) {
     var t = terms(q), s = esc(title);
@@ -88,7 +121,7 @@
       '<form class="ask-search" id="askForm" role="search"><span class="ic">' + icon("search") + '</span><input id="askQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="' + esc(Uraw("ask_ph")) + '" value="' + esc(S.q) + '" aria-label="' + esc(Uraw("ask_ph")) + '"><button class="btn primary" type="submit">' + U("search") + "</button></form>" +
       '<div class="ask-meta" id="askMeta"><span class="chip"><span class="dot"></span><span id="askCount">' + U("ask_loading") + '</span></span><span class="ask-srcs">' + Object.keys(SRC).filter(function (k) { return !DB || (DB.counts || {})[k]; }).map(function (k) { return '<label class="src-t" style="--c:' + SRC[k].col + '"><input type="checkbox" data-src="' + k + '"' + (srcs.indexOf(k) >= 0 ? " checked" : "") + "><span>" + SRC[k].name + " · " + SRC[k].lang + "</span></label>"; }).join("") + "</span></div>" +
       '<div class="topics" id="askTopics">' + TOPICS.map(function (t) { return '<button type="button" data-topic="' + t[0] + '" aria-pressed="' + (S.topic === t[0]) + '"><span class="ic">' + icon(t[2]) + "</span>" + esc(L(t[1])) + "</button>"; }).join("") + "</div></div></div></section>" +
-      '<section class="section tight"><div class="wrap ask-grid"><div class="ask-main"><div id="askRes" aria-live="polite"></div></div>' +
+      '<section class="section tight ask-ressec" id="askResSec"><div class="wrap ask-grid"><div class="ask-main"><div id="askRes" aria-live="polite"></div></div>' +
       '<aside class="ask-side"><div class="ask-card rv" id="askIbt"><div class="ask-card-h"><span class="ic">' + icon("user") + "</span><div><h3>" + U("ask_ibt_title") + '</h3><p class="faint">' + U("ask_ibt_text") + "</p></div></div>" + askForm() + "</div>" +
       '<div class="ask-note rv">' + icon("info") + "<div><b>" + U("ask_note_t") + "</b><p>" + U("ask_note") + "</p></div></div></aside></div></section>" +
       (own.length ? '<section class="section tight"><div class="wrap"><div class="sec-head"><div><span class="eyebrow">IBT</span><h2 class="h-section">' + U("ask_own") + '</h2></div></div><div class="own-qa">' + own.map(function (x, i) {
@@ -105,18 +138,37 @@
   function topicQ(id) { var t = TOPICS.filter(function (x) { return x[0] === id; })[0]; return t ? t[3] : ""; }
   function draw() {
     var box = $("#askRes"); if (!box) return;
+    var hero = $("#main .ask-hero"); if (hero) hero.classList.toggle("has-q", !!S.q);
     if (!DB) { box.innerHTML = '<div class="ask-skel">' + "<i></i>".repeat(5) + "</div>"; return; }
     var srcs = $$("input[data-src]").filter(function (c) { return c.checked; }).map(function (c) { return c.dataset.src; });
     if (!srcs.length) srcs = wantSrc();
     var q = S.q || (S.topic ? topicQ(S.topic) : "");
     if (!q) { box.innerHTML = popular(srcs); return; }
-    var res = S.q ? search(S.q, srcs, 60) : searchAny(q, srcs);
-    if (!res.length) { box.innerHTML = '<div class="ask-empty"><div class="ic">' + icon("search") + "</div><h3>" + U("ask_none") + "</h3><p class=\"muted\">" + U("ask_none_t") + '</p><div class="ask-ext">' + extLinks(S.q) + '</div><button class="btn primary" data-scrollto="askIbt">' + icon("send") + U("ask_ibt_title") + "</button></div>"; return; }
-    box.innerHTML = '<div class="ask-head"><b>' + num(res.length) + (res.length >= 60 ? "+" : "") + "</b> " + U("ask_found") + (S.q ? ' <span class="faint">“' + esc(S.q) + "”</span>" : "") + "</div>" +
-      '<ol class="qa-list">' + res.slice(0, S.n).map(function (it, i) { return row(it, i); }).join("") + "</ol>" +
-      (res.length > S.n ? '<div style="text-align:center;margin-top:14px"><button class="btn" id="askMore">' + U("load_more") + "</button></div>" : "") +
+    var own = S.q ? ownMatches(S.q) : [];
+    if (!S.q) {
+      var resT = searchAny(q, srcs);
+      box.innerHTML = '<div class="ask-head"><b>' + num(resT.length) + (resT.length >= 60 ? "+" : "") + "</b> " + U("ask_found") + '</div><ol class="qa-list">' + resT.slice(0, S.n).map(function (it, i) { return row(it, i); }).join("") + "</ol>" + (resT.length > S.n ? '<div style="text-align:center;margin-top:14px"><button class="btn" id="askMore">' + U("load_more") + "</button></div>" : "");
+      return;
+    }
+    var R = rank(S.q, srcs, 80), exact = R.filter(function (x) { return x.cov >= 0.7; }), near = R.filter(function (x) { return x.cov < 0.7 && x.cov >= 0.34; });
+    var tp = topicOf(S.q), keys = String(S.q).toLowerCase().replace(/[।,.!?؟،;:()"'“”‘’\-–—/\\[\]{}]+/g, " ").split(/\s+/).filter(function (w) { return w.length > 1 && !STOP[w] && !STOP[stem(w)]; });
+    var understood = '<div class="ask-understood">' + icon("search") + "<span>" + L({ bn: "যা খোঁজা হচ্ছে:", en: "Looking for:", ar: "نبحث عن:" }) + " " + keys.map(function (k) { return "<b>" + esc(k) + "</b>"; }).join(" + ") + (tp ? ' <span class="chip">' + esc(L(tp[1])) + "</span>" : "") + "</span></div>";
+    var cta = '<div class="ask-cta">' + icon("chat") + "<div><b>" + L({ bn: "ঠিক এই প্রশ্নটি পাননি?", en: "Not quite your question?", ar: "لم تجد سؤالك بالضبط؟" }) + "</b><span>" + L({ bn: "আমাদের আলেমদের কাছে সরাসরি প্রশ্ন পাঠান, কুরআন ও সুন্নাহর আলোকে উত্তর দেওয়া হবে।", en: "Send it to our scholars; they answer in the light of the Qur'an and Sunnah.", ar: "أرسله إلى علمائنا ليجيبوا في ضوء الكتاب والسنة." }) + '</span></div><button class="btn primary sm" data-scrollto="askIbt">' + icon("send") + U("ask_ibt_title") + "</button></div>";
+    if (!exact.length && !near.length && !own.length) { box.innerHTML = understood + '<div class="ask-empty"><div class="ic">' + icon("search") + "</div><h3>" + U("ask_none") + "</h3><p class=\"muted\">" + U("ask_none_t") + '</p><div class="ask-ext">' + extLinks(S.q) + "</div></div>" + cta; return; }
+    var list = exact.concat(near), shown = list.slice(0, S.n), nExact = Math.min(exact.length, shown.length);
+    box.innerHTML = understood + (own.length ? '<div class="ask-head"><b>' + L({ bn: "ইমাম বুখারী ট্রাস্টের উত্তর", en: "Answered by IBT", ar: "أجاب عنها الوقف" }) + '</b></div><div class="own-qa">' + own.map(ownRow).join("") + "</div>" : "") +
+      (nExact ? '<div class="ask-head"><b>' + num(exact.length) + "</b> " + L({ bn: "টি প্রশ্নে আপনার সব শব্দ মিলেছে", en: "questions match all your words", ar: "سؤالًا يطابق كل كلماتك" }) + '</div><ol class="qa-list">' + shown.slice(0, nExact).map(function (x, i) { return row(x.it, i); }).join("") + "</ol>" : "") +
+      (shown.length > nExact ? '<div class="ask-head' + (nExact ? " sub" : "") + '"><b>' + L({ bn: "কাছাকাছি প্রশ্ন", en: "Close matches", ar: "أسئلة قريبة" }) + '</b> <span class="faint">' + L({ bn: "(সব শব্দ মেলেনি)", en: "(not every word matched)", ar: "(لم تتطابق كل الكلمات)" }) + '</span></div><ol class="qa-list">' + shown.slice(nExact).map(function (x, i) { return row(x.it, i); }).join("") + "</ol>" : "") +
+      (list.length > S.n ? '<div style="text-align:center;margin-top:14px"><button class="btn" id="askMore">' + U("load_more") + "</button></div>" : "") + cta +
       '<div class="ask-ext-row"><span class="faint">' + U("ask_more_on") + "</span>" + extLinks(S.q) + "</div>";
   }
+  function ownMatches(q) {
+    var t = stems(q); if (!t.length) return [];
+    return (C().qa || []).filter(function (x) { return x.show !== false; }).map(function (x) {
+      var s3 = " " + norm(L(x.q) + " " + L(x.a)).split(" ").map(stem).join(" ") + " ", n = 0; t.forEach(function (w) { if (s3.indexOf(" " + w) >= 0) n++; }); return { x: x, n: n };
+    }).filter(function (o) { return o.n >= Math.max(1, Math.ceil(t.length * 0.6)); }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3).map(function (o) { return o.x; });
+  }
+  function ownRow(x) { return '<details class="oqa"><summary><span class="q">' + icon("chat") + "<b>" + T(x.q) + '</b></span><span class="tg">' + T(x.category || "") + '</span></summary><div class="a">' + T(x.a) + (x.scholar ? '<p class="by">— ' + T(x.scholar) + "</p>" : "") + "</div></details>"; }
   function searchAny(words, srcs) {
     // topic browse: any of the topic words, best matches first
     var t = norm(words).split(" "), out = [];
@@ -199,5 +251,5 @@
     var secs = $$("#main > section"); var at = $("#newsSec") || secs[secs.length - 1]; if (!at) return;
     at.insertAdjacentHTML("afterend", promo()); var el = $(".ask-promo"); if (el) setTimeout(function () { el.classList.add("in"); }, 50);
   });
-  IBT.qa = { load: loadDB, search: function (q, n) { return search(q, wantSrc(), n || 3); }, url: function (it) { return (SRC[it[0]] || SRC["iqa-bn"]).url(it[1], it[3]); }, src: SRC };
+  IBT.qa = { load: loadDB, search: function (q, n) { return search(q, wantSrc(), n || 3); }, rank: function (q, n) { return rank(q, wantSrc(), n || 3); }, url: function (it) { return (SRC[it[0]] || SRC["iqa-bn"]).url(it[1], it[3]); }, src: SRC };
 })();

@@ -38,11 +38,24 @@ NEW = {  # new website image  <-  drive file
  "qurbani-2026-3": "root-whatsapp-image-2026-06-02-at-1-13-49-pm", "qurbani-2025-1": "root-whatsapp-image-2025-06-14-at-1-14-34-pm",
  "distribution-1446-1": "root-dsc01812", "distribution-1446-2": "root-dsc01797",
 }
+
+NEW2 = {  # v19 (29 Nov 2026): more photos from the Drive folder
+ "winter-2024-distribution": "root-whatsapp-image-2025-01-04-at-6-31-24-pm",
+ "iftar-ulama-4": "root-dsc0040", "iftar-ulama-5": "root-dsc0278", "distribution-1446-3": "root-dsc01813",
+ "flood-rehab-goats-2": "root-dsc03936", "flood-2024-boat": "root-dsc9497", "flood-2024-relief-4": "root-whatsapp-image-2024-08-29-at-5-59-04-pm",
+ "training-class-2": "root-img20261010143751", "july-2024-water-2": "root-july-student-help-2", "july-2024-food": "root-july-student-help-3",
+ "winter-2025-blankets": "root-whatsapp-image-2025-01-04-at-11-39-45-am-1", "winter-2025-blankets-2": "root-whatsapp-image-2025-01-04-at-11-39-46-am",
+ "winter-2025-dist-2": "root-whatsapp-image-2025-01-04-at-6-31-26-pm", "qurbani-2025-2": "root-whatsapp-image-2025-06-14-at-1-14-28-pm",
+ "qurbani-2025-cow": "root-whatsapp-image-2025-06-14-at-3-58-51-pm", "qurbani-2026-4": "root-whatsapp-image-2026-06-02-at-1-06-03-pm",
+ "qurbani-2026-5": "root-whatsapp-image-2026-06-02-at-1-14-01-pm",
+ "design-campus-2": "pic-1-03-photo", "design-masjid-side": "pic-3-a", "design-masjid-entrance-2": "pic-3-aaa", "design-aerial-4": "pic-4", "design-academic-2": "pic-3-24-photo",
+}
 def save(name, src, long_side=1920):
     im = ImageOps.exif_transpose(Image.open(os.path.join(SRC, src + ".jpg"))).convert("RGB")
     im.thumbnail((long_side, long_side), Image.LANCZOS)
     im.save(os.path.join(OUT, name + ".webp"), quality=80, method=6)
     if os.path.exists(os.path.join(OUT, name + ".jpg")): im.save(os.path.join(OUT, name + ".jpg"), quality=84, optimize=True, progressive=True)
     return im.size
-for d in (REPLACE, NEW):
+ONLY = sys.argv[2] if len(sys.argv) > 2 else ""
+for d in ((NEW2,) if ONLY == "v19" else (REPLACE, NEW, NEW2)):
     for n, s in d.items(): print(n, save(n, s, 1600 if n == "int-masjid-entrance" else 1920))

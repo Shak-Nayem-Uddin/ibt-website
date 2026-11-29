@@ -66,10 +66,39 @@
   document.addEventListener("click", function (e) {
     var q = e.target.closest("[data-qg]"); if (q) { $$("[data-qg]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === q)); }); return; }
     var go = e.target.closest("[data-qg-go]");
-    if (go) { var f = fundById(go.dataset.qgGo), sel = $("[data-qg][aria-pressed=true]"); give = { fund: f.id, share: null, qty: 1, amount: sel ? +sel.dataset.qg : (f.suggested || [1000])[1], freq: "once", method: give.method || "bkash", step: 3 }; st.giveKeep = true; location.hash = "#donate"; return; }
+    if (go) { var f = fundById(go.dataset.qgGo), box = go.closest(".give") || document, sel = $("[data-qg][aria-pressed=true]", box); openSheet(f.id, { amount: sel ? +sel.dataset.qg : (f.suggested || [1000])[1], label: go.dataset.label || "", img: go.dataset.img || "" }); return; }
     var sh = e.target.closest(".share[data-share]");
-    if (sh && st.route && st.route.indexOf("fund-") === 0) { var fu = fundById(st.route.slice(5)); give = { fund: fu.id, share: +sh.dataset.share, qty: 1, amount: 0, freq: "once", method: give.method || "bkash", step: 2 }; st.giveKeep = true; location.hash = "#donate"; }
+    if (sh && !$("#wiz") && st.route && st.route.indexOf("fund-") === 0) { var fu = fundById(st.route.slice(5)); openSheet(fu.id, { share: +sh.dataset.share }); }
   });
+
+  /* ---------- donate sheet: the same 4-step wizard, opened over any page so the visitor never leaves it ---------- */
+  var lastFocus = null;
+  function openSheet(fundId, o) {
+    o = o || {};
+    var f = fundById(fundId);
+    var g = { fund: f ? f.id : null, share: o.share != null ? o.share : null, qty: 1, amount: o.share != null ? 0 : (o.amount || (f ? (f.suggested || [1000])[1] : 0)), freq: "once", method: give.method || "bkash", step: !f ? 1 : o.amount ? 3 : 2, label: o.label || "", labelImg: o.img || "" };
+    if (st.route === "donate" && $("#main #wiz")) { give = g; drawWiz(); $("#wizSteps").scrollIntoView({ behavior: "smooth" }); return; }
+    closeSheet(true); give = g; lastFocus = document.activeElement;
+    var d = document.createElement("div"); d.className = "gsheet"; d.id = "gsheet";
+    d.innerHTML = '<div class="gs-bg" data-gs-close></div><div class="gs-panel" role="dialog" aria-modal="true" aria-labelledby="gsT"><div class="gs-head"><h2 id="gsT">' + icon("heart") + U("donate") + '</h2><button type="button" class="icon-btn" data-gs-close aria-label="' + esc(L({ bn: "বন্ধ করুন", en: "Close", ar: "إغلاق" })) + '"><span aria-hidden="true" style="font-size:1.4rem;line-height:1">×</span></button></div>' +
+      '<ol class="wiz-steps" id="wizSteps">' + STEPS.map(function (x, i) { return '<li><button type="button" data-wiz-go="' + (i + 1) + '"><i>' + digits(i + 1) + "</i><span>" + U(x[0]) + "</span></button></li>"; }).join("") + '</ol><div class="wiz" id="wiz"></div>' +
+      '<p class="gs-help faint">' + icon("phone") + L({ bn: "সহায়তা লাগলে কল করুন", en: "Need help? Call", ar: "تحتاج مساعدة؟ اتصل" }) + ' <a class="ltr" href="tel:+8801852808554">+880 1852-808554</a> · <a href="#donate" data-gs-close>' + L({ bn: "সব খাত দেখুন", en: "All causes", ar: "كل المجالات" }) + "</a></p></div>";
+    document.body.appendChild(d); document.documentElement.classList.add("gs-open");
+    drawWiz(); requestAnimationFrame(function () { d.classList.add("on"); var b = $(".gs-head .icon-btn", d); if (b) b.focus(); });
+  }
+  function closeSheet(now) {
+    var d = $("#gsheet"); if (!d) return;
+    document.documentElement.classList.remove("gs-open");
+    if (now) d.remove(); else { d.classList.remove("on"); setTimeout(function () { d.remove(); }, 220); }
+    if (!now && lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) { }
+  }
+  IBT.giveSheet = openSheet; IBT.closeGiveSheet = closeSheet;
+  document.addEventListener("keydown", function (e) {
+    var d = $("#gsheet"); if (!d) return;
+    if (e.key === "Escape") { closeSheet(); return; }
+    if (e.key === "Tab") { var f = $$("button:not([disabled]),a[href],input,select,textarea", d).filter(function (x) { return x.offsetParent; }); if (!f.length) return; var a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+  });
+  window.addEventListener("hashchange", function () { closeSheet(true); });
 
   /* ---------- donate wizard: 1 cause → 2 amount → 3 send → 4 tell us ---------- */
   var STEPS = [["step_fund", "heart"], ["step_amount", "coin"], ["step_pay", "phone"], ["step_report", "check"]];
@@ -85,7 +114,7 @@
   function total() { var f = fundById(give.fund); if (f && give.share != null && f.shares && f.shares[give.share]) return f.shares[give.share].amount * give.qty; return give.amount || 0; }
   function summary() {
     var f = fundById(give.fund); if (!f) return "";
-    return '<div class="wiz-sum"><img src="' + esc(img(f.image)) + '" alt=""><div><small>' + U("your_gift") + "</small><b>" + T(f.name) + (give.share != null && f.shares ? " · " + esc(L(f.shares[give.share].name)) + " × " + num(give.qty) : "") + '</b></div><strong>' + (total() ? money(total()) : "—") + (give.freq === "monthly" ? "<small> / " + U("monthly") + "</small>" : "") + "</strong></div>";
+    return '<div class="wiz-sum"><img src="' + esc(img(give.labelImg || f.image)) + '" alt=""><div><small>' + U("your_gift") + "</small><b>" + (give.label ? esc(give.label) + ' <span class="faint" style="font-weight:500">· ' + T(f.name) + "</span>" : T(f.name)) + (give.share != null && f.shares ? " · " + esc(L(f.shares[give.share].name)) + " × " + num(give.qty) : "") + '</b></div><strong>' + (total() ? money(total()) : "—") + (give.freq === "monthly" ? "<small> / " + U("monthly") + "</small>" : "") + "</strong></div>";
   }
   var PAYSTEPS = {
     bkash: { bn: ["বিকাশ অ্যাপ খুলুন", "“Payment” (পেমেন্ট) অপশনে যান", "মার্চেন্ট নম্বর দিন: {n}", "টাকার পরিমাণ দিন: {a}", "রেফারেন্সে খাতের নাম লিখুন: {f}", "পিন দিয়ে নিশ্চিত করুন এবং ট্রানজেকশন আইডি রেখে দিন"],
@@ -128,13 +157,13 @@
       if (give.method === "bank") html += '<div class="channels" style="margin-top:14px">' + mine.map(bankCard).join("") + '</div><p class="faint">' + L({ bn: "জমার স্লিপে বা ট্রান্সফারের রেফারেন্সে খাতের নাম লিখুন।", en: "Write the cause in the deposit slip or transfer reference.", ar: "اكتب اسم المجال في مرجع التحويل." }) + "</p>";
       else {
         var c0 = mine[0], lng = st.lang === "bn" ? "bn" : "en";
-        var stepsTxt = (PAYSTEPS[give.method] || PAYSTEPS.nagad)[lng].map(function (x) { return "<li>" + esc(x).replace("{n}", '<b class="ltr">' + esc(c0.number) + "</b>").replace("{a}", "<b>" + money(total()) + "</b>").replace("{f}", "<b>" + esc(L(f.name)) + "</b>") + "</li>"; }).join("");
+        var stepsTxt = (PAYSTEPS[give.method] || PAYSTEPS.nagad)[lng].map(function (x) { return "<li>" + esc(x).replace("{n}", '<b class="ltr">' + esc(c0.number) + "</b>").replace("{a}", "<b>" + money(total()) + "</b>").replace("{f}", "<b>" + esc(give.label || L(f.name)) + "</b>") + "</li>"; }).join("");
         html += '<div class="paycard" style="--pc:' + COL[give.method] + '"><div class="pc-top">' + mine.map(function (c) { return '<div class="pc-num"><small>' + T(c.name) + '</small><span class="ltr">' + esc(c.number) + '</span><button class="btn sm" data-copy="' + esc(c.number.replace(/[^\d]/g, "")) + '">' + icon("copy") + U("copy") + "</button></div>"; }).join("") + '</div><ol class="howto">' + stepsTxt + "</ol></div>";
       }
     } else if (s === 4) {
       var chOpts = chs().filter(function (c) { return c.type === give.method; });
       html += '<h2 class="wiz-q">' + L({ bn: "টাকা পাঠিয়েছেন? আমাদের জানিয়ে দিন", en: "Sent it? Let us know", ar: "أرسلت التبرع؟ أبلغنا" }) + '</h2><p class="muted">' + L({ bn: "শুধু তিনটি তথ্য দিন। এতে আপনার দান নির্দিষ্ট খাতে জমা হবে এবং আমরা নিশ্চিত করে জানাব।", en: "Just three details, so we can record your gift against the cause and confirm it.", ar: "ثلاث معلومات فقط لنسجل تبرعك ونؤكده." }) + "</p>" +
-        '<form class="form" data-submit="donation" data-ref="' + esc(give.fund) + '"><input type="hidden" name="fund" value="' + esc(give.fund) + '"><input type="hidden" name="amount" value="' + total() + '"><input type="hidden" name="frequency" value="' + give.freq + '"><input type="hidden" name="share" value="' + (give.share != null && f.shares ? esc(L(f.shares[give.share].name)) + " x" + give.qty : "") + '"><input type="hidden" name="date" value="' + new Date().toISOString().slice(0, 10) + '">' +
+        '<form class="form" data-submit="donation" data-ref="' + esc(give.fund) + '"><input type="hidden" name="fund" value="' + esc(give.fund) + '"><input type="hidden" name="amount" value="' + total() + '"><input type="hidden" name="frequency" value="' + give.freq + '">' + (give.label ? '<input type="hidden" name="program" value="' + esc(give.label) + '">' : "") + '<input type="hidden" name="share" value="' + (give.share != null && f.shares ? esc(L(f.shares[give.share].name)) + " x" + give.qty : "") + '"><input type="hidden" name="date" value="' + new Date().toISOString().slice(0, 10) + '">' +
         '<div class="row2"><div class="field"><label for="d_name">' + U("name") + ' *</label><input class="input" id="d_name" name="name" required autocomplete="name"></div><div class="field"><label for="d_phone">' + U("phone") + ' *</label><input class="input" id="d_phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel"></div></div>' +
         '<div class="row2"><div class="field"><label for="d_txn">' + U("txn_id") + ' *</label><input class="input" id="d_txn" name="txn" required></div><div class="field"><label for="d_ch">' + U("channel") + '</label><select class="input" id="d_ch" name="channel">' + chs().map(function (c) { return '<option value="' + esc(c.type + ":" + c.number) + '"' + (c === chOpts[0] ? " selected" : "") + ">" + esc(tr(c.name)) + " · " + esc(c.number) + "</option>"; }).join("") + "</select></div></div>" +
         '<div class="field"><label for="d_msg">' + U("message") + '</label><textarea class="input" id="d_msg" name="message" rows="2" style="min-height:70px"></textarea></div><button class="btn primary lg" type="submit">' + icon("check") + U("submit") + '</button><div class="out" aria-live="polite"></div></form>';
@@ -146,7 +175,7 @@
   }
   function wizNav(n) { give.step = Math.max(1, Math.min(4, n)); drawWiz(); var t = $("#wizSteps"); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ behavior: "smooth" }); }
   document.addEventListener("click", function (e) {
-    if (st.route !== "donate" || !$("#wiz")) return;
+    if (!$("#wiz")) return;
     var t = e.target, b;
     if ((b = t.closest("[data-wiz-go]"))) { var n = +b.dataset.wizGo; if (n === 1 || (n === 2 && give.fund) || (n >= 3 && give.fund && total() >= 10)) wizNav(n); return; }
     if ((b = t.closest("[data-pick]"))) { give.fund = b.dataset.pick; give.share = null; give.qty = 1; give.amount = (fundById(give.fund).suggested || [1000])[1]; wizNav(2); return; }
@@ -168,7 +197,8 @@
     var qb = $("#wiz .sharebox .qty"); if (qb) qb.remove();
   });
   document.addEventListener("click", function (e) {
-    var gv = e.target.closest("[data-give]"); if (gv) { e.preventDefault(); give = { fund: gv.dataset.give, share: null, qty: 1, amount: (fundById(gv.dataset.give).suggested || [1000])[1], freq: "once", method: "bkash", step: 2 }; st.giveKeep = true; location.hash = "#donate"; return; }
+    var gv = e.target.closest("[data-give]"); if (gv) { e.preventDefault(); openSheet(gv.dataset.give, { label: gv.dataset.label || "", img: gv.dataset.img || "" }); return; }
+    if (e.target.closest("[data-gs-close]")) { closeSheet(); return; }
     var df = e.target.closest("a[data-fund]"); if (df) { st.fund = df.dataset.fund; }
     var sc = e.target.closest("[data-scrollto]"); if (sc) { var tt = document.getElementById(sc.dataset.scrollto); if (tt) tt.scrollIntoView({ behavior: "smooth", block: "start" }); }
   });
@@ -201,7 +231,7 @@
   }
   function campusSection(sel) {
     sel = sel || "masjid-complex";
-    return '<div class="campus"><div class="stage3d rv" id="campusStage"><canvas aria-label="3D"></canvas><div class="labels"></div><span class="hint">' + icon("cube") + " " + U("drag_hint") + '</span><div class="zoom3d"><button type="button" data-z3="in" aria-label="+">+</button><button type="button" data-z3="out" aria-label="−">−</button><button type="button" data-z3="reset" aria-label="reset">' + icon("locate") + '</button></div><div class="legend"><span class="chip"><i style="background:var(--done)"></i>' + U("status_done") + '</span><span class="chip"><i style="background:var(--progress)"></i>' + U("status_progress") + '</span><span class="chip"><i style="border:1.5px dashed var(--text-3)"></i>' + U("status_planned") + '</span></div></div><div class="bld-panel rv" id="bldPanel" data-sel="' + esc(sel) + '">' + bldPanel(sel) + "</div></div>";
+    return '<div class="campus"><div class="stage3d rv" id="campusStage"><canvas aria-label="3D"></canvas><div class="labels"></div><span class="hint">' + icon("cube") + " " + U("drag_hint") + '</span><div class="mode3d seg" role="group" aria-label="' + esc(L({ bn: "দেখার ধরন", en: "View", ar: "العرض" })) + '"><button type="button" data-m3="vision" aria-pressed="' + (IBT._campusMode !== "progress") + '">' + L({ bn: "সম্পূর্ণ নকশা", en: "Complete design", ar: "التصميم الكامل" }) + '</button><button type="button" data-m3="progress" aria-pressed="' + (IBT._campusMode === "progress") + '">' + L({ bn: "নির্মাণের বর্তমান অবস্থা", en: "Construction today", ar: "البناء اليوم" }) + '</button></div><div class="zoom3d"><button type="button" data-z3="in" aria-label="+">+</button><button type="button" data-z3="out" aria-label="−">−</button><button type="button" data-z3="reset" aria-label="reset">' + icon("locate") + '</button></div><div class="legend"><span class="chip"><i style="background:var(--done)"></i>' + U("status_done") + '</span><span class="chip"><i style="background:var(--progress)"></i>' + U("status_progress") + '</span><span class="chip"><i style="border:1.5px dashed var(--text-3)"></i>' + U("status_planned") + '</span></div></div><div class="bld-panel rv" id="bldPanel" data-sel="' + esc(sel) + '">' + bldPanel(sel) + "</div></div>";
   }
   function mountCampus() {
     var stage = $("#campusStage"); if (!stage || !window.IBT3D) return;
@@ -218,11 +248,19 @@
     var route = st.route;
     window.IBT3D.load().then(function () {
       if (st.route !== route || !document.body.contains(canvas)) return;
-      var sc = window.IBT3D.mount(canvas, { groups: campusGroups(), context: (C().masterplan || {}).context, theme: st.theme, labelsEl: labels, selected: panel.dataset.sel, onPick: function (id) { panel.dataset.sel = id; panel.innerHTML = bldPanel(id); } });
+      var vision = IBT._campusMode !== "progress"; stage.classList.toggle("vision", vision);
+      var sc = window.IBT3D.mount(canvas, { vision: vision, groups: campusGroups(), context: (C().masterplan || {}).context, theme: st.theme, labelsEl: labels, selected: panel.dataset.sel, onPick: function (id) { panel.dataset.sel = id; panel.innerHTML = bldPanel(id); } });
       if (sc) { h.scenes().push(sc); IBT._campus = sc; } else fallback();
     }, fallback);
   }
   document.addEventListener("click", function (e) {
+    var m3 = e.target.closest("[data-m3]");
+    if (m3) {
+      IBT._campusMode = m3.dataset.m3; $$("[data-m3]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === m3)); });
+      var stg = $("#campusStage"); if (!stg || !IBT._campus) return;
+      var sc0 = IBT._campus, arr = h.scenes(), ix = arr.indexOf(sc0); if (ix > -1) arr.splice(ix, 1); try { sc0.destroy(); } catch (er) { }
+      IBT._campus = null; var old = $("canvas", stg), nc = document.createElement("canvas"); nc.setAttribute("aria-label", "3D"); old.replaceWith(nc); mountCampus(); return;
+    }
     var z = e.target.closest("[data-z3]"); if (z && IBT._campus) { if (z.dataset.z3 === "reset") IBT._campus.reset(); else IBT._campus.zoom(z.dataset.z3 === "in" ? 0.8 : 1.25); return; }
     var b = e.target.closest("[data-bld]"); if (!b) return;
     var panel = $("#bldPanel"); if (!panel) return; panel.dataset.sel = b.dataset.bld; panel.innerHTML = bldPanel(b.dataset.bld);

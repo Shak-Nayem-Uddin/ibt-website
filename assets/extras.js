@@ -82,7 +82,7 @@
   }
   function joinUrl() { return ((C() || {}).settings || {}).joinUrl || ""; }
   var INTENTS = [
-    { k: ["গেট টুগেদার", "গেট-টুগেদার", "গেটটুগেদার", "get together", "get-together", "gettogether", "পিকনিক", "picnic", "১৬ ডিসেম্বর", "16 dec"], a: function () { var r = h.find(C().registrations || [], "get-together-2026"); return r ? regCard(r) + (r.formUrl ? '<div class="bot-contact"><a class="btn sm primary" target="_blank" rel="noopener" href="' + esc(r.formUrl) + '">' + L({ bn: "রেজিস্ট্রেশন ফরম", en: "Registration form", ar: "نموذج التسجيل" }) + "</a></div>" : "") : U("bot_unknown") + contactHtml(); } },
+    { k: ["গেট টুগেদার", "গেট-টুগেদার", "গেটটুগেদার", "get together", "get-together", "gettogether", "পিকনিক", "picnic", "২৪ জানুয়ারি", "24 jan", "১৬ ডিসেম্বর", "16 dec"], a: function () { var r = h.find(C().registrations || [], "get-together-2026"); return r ? regCard(r) + (r.formUrl ? '<div class="bot-contact"><a class="btn sm primary" target="_blank" rel="noopener" href="' + esc(r.formUrl) + '">' + L({ bn: "রেজিস্ট্রেশন ফরম", en: "Registration form", ar: "نموذج التسجيل" }) + "</a></div>" : "") : U("bot_unknown") + contactHtml(); } },
     { k: ["সদস্য", "মেম্বার", "member", "যুক্ত হ", "join", "পরিবারের সঙ্গে", "স্বেচ্ছাসেব", "volunteer", "انضم", "عضو", "تطوع"], a: function () { return U("join_text") + '<div class="bot-contact"><a class="btn sm primary" target="_blank" rel="noopener" href="' + esc(joinUrl()) + '">' + icon("user") + U("join_btn") + "</a></div>"; } },
     { k: ["সালাম", "assalam", "salam", "hello", "hi ", "হাই", "হ্যালো", "السلام", "مرحبا"], a: function () { return U("bot_hello"); } },
     { k: ["bank", "ব্যাংক", "ব্যাংক", "একাউন্ট", "অ্যাকাউন্ট", "account", "routing", "swift", "بنك", "حساب"], a: function () { return L({ bn: "ব্যাংকের মাধ্যমে দান করতে পারেন:", en: "You can give by bank transfer:", ar: "يمكنك التبرع بالتحويل البنكي:" }) + payHtml("bank") + link("#donate", U("donate_now")); } },
@@ -130,8 +130,12 @@
     var q = " " + norm(text) + " ";
     if (q.trim().length < 2) return "";
     var c = custom(q); if (c) return c;
+    var kb = IBT.assist ? IBT.assist.answer(text) : null, words = q.trim().split(" ").length;
     var cands = INTENTS.filter(function (it) { return has(q, it.k); });
-    if (cands.length) { var a0 = cands[0]; if (a0.k[0] === "সালাম" && cands.length > 1) a0 = cands[1]; return a0.a(q); }
+    // a specific question about something on the site: answer from the site's own text
+    if (kb && kb.cov >= 0.75 && (words >= 3 || !cands.length)) return kb.html;
+    if (cands.length) { var a0 = cands[0]; if (a0.k[0] === "সালাম" && cands.length > 1) a0 = cands[1]; return a0.a(q) + (kb && kb.cov >= 0.5 ? '<div class="bot-more"><small>' + L({ bn: "সংশ্লিষ্ট:", en: "Related:", ar: "ذو صلة:" }) + '</small> <a class="bot-link" href="' + esc(kb.link) + '">' + esc(kb.title) + "</a></div>" : ""); }
+    if (kb) return kb.html;
     var s = search(q); if (s) return s;
     return U("bot_unknown") + contactHtml();
   }
