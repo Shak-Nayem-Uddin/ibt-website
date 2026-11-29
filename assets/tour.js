@@ -1,0 +1,189 @@
+/* IBT virtual tour (#tour): start above the 3D master plan, pick a building, fly in to it, then step into
+   its rooms. Masjid and academic rooms are the architect's interior renders; every other building and room
+   is a concept (AI image or an interactive 3D room) and is labelled as such. */
+(function () {
+  "use strict";
+  var IBT = window.IBT, h = IBT.H, P = IBT.P;
+  var $ = h.$, $$ = h.$$, esc = h.esc, tr = h.tr, T = h.T, U = h.U, icon = h.icon, C = h.C;
+  function L(o) { return tr(o); }
+  function t3(bn, en, ar) { return { bn: bn, en: en, ar: ar || en }; }
+  function I(n) { return h.img("img/" + n + ".webp"); }
+
+  /* ---------- buildings and rooms ---------- */
+  // part: the building's English name in the master plan (for its place on the map)
+  var B = [
+    { id: "masjid", part: "Imam Bukhari Jame Masjid Complex", real: true, fund: "mosque", floors: 6, img: "design-masjid-front", gal: ["design-masjid-front", "design-colonnade", "design-courtyard", "design-portal", "design-night-1", "design-side"],
+      text: t3("মাসজিদকে কেন্দ্র করে পুরো ক্যাম্পাস: সালাতের হল, কেন্দ্রীয় লাইব্রেরি, দাওয়াহ ও রিসার্চ সেন্টার, মক্তব ও তাহফিযুল কুরআন মাদরাসা। নির্মাণকাজ চলছে।", "The heart of the campus: the prayer hall, central library, dawah and research centre, maktab and tahfiz madrasa. Under construction.", "قلب الحرم: قاعة الصلاة والمكتبة المركزية ومركز الدعوة والبحث والكتّاب ومدرسة التحفيظ. قيد الإنشاء."),
+      rooms: [
+        { n: t3("প্রবেশপথ", "Entrance", "المدخل"), img: ["int-masjid-entrance"], t: t3("খেলার মাঠের দিকে মুখ করা প্রধান প্রবেশপথ।", "The main entrance, facing the playground.", "المدخل الرئيسي المطل على الملعب.") },
+        { n: t3("সালাতের মূল হল", "Main prayer hall", "قاعة الصلاة الرئيسية"), img: ["int-masjid-prayer", "int-masjid-hall-2", "int-masjid-hall-3", "int-masjid-hall-4"], t: t3("জামাতে সালাত, জুমা ও আলোচনার জন্য প্রশস্ত হল।", "A wide hall for congregational prayer, Jumu'ah and talks.", "قاعة واسعة لصلاة الجماعة والجمعة والدروس.") },
+        { n: t3("মেহরাব", "Mihrab", "المحراب"), img: ["int-masjid-mehrab"], t: t3("কিবলার দিকের মেহরাব ও মিম্বার।", "The mihrab and minbar on the qibla wall.", "المحراب والمنبر في جدار القبلة.") },
+        { n: t3("ইমাম বুখারী কেন্দ্রীয় লাইব্রেরি", "Imam Bukhari Central Library", "مكتبة الإمام البخاري المركزية"), img: ["int-masjid-library", "int-masjid-library-2", "int-masjid-library-3"], t: t3("হাদীস, তাফসীর, ফিকহ ও গবেষণার বইয়ের কেন্দ্রীয় পাঠাগার।", "A central library for hadith, tafsir, fiqh and research.", "مكتبة مركزية للحديث والتفسير والفقه والبحث.") },
+        { n: t3("দাওয়াহ ও রিসার্চ সেন্টার: সেমিনার রুম", "Dawah & Research Centre: seminar room", "مركز الدعوة والبحث: قاعة الندوات"), img: ["int-masjid-seminar", "int-masjid-seminar-2"], t: t3("সেমিনার, কর্মশালা ও গবেষণা আলোচনার জায়গা।", "For seminars, workshops and research discussions.", "للندوات وورش العمل والنقاشات البحثية.") },
+        { n: t3("সকাল ও সন্ধ্যার মক্তব", "Morning & evening maktab", "الكتّاب الصباحي والمسائي"), k: "maktab", t: t3("শিশুদের কুরআন শিক্ষা ও দ্বীনের প্রাথমিক পাঠ।", "Qur'an and first lessons in the deen for children.", "تعليم القرآن ومبادئ الدين للأطفال.") },
+        { n: t3("তাহফিযুল কুরআন মাদরাসা", "Tahfizul Quran Madrasah", "مدرسة تحفيظ القرآن"), k: "hifz", t: t3("হিফযের হালাকা: রেহাল, কুশন আর শিক্ষকের আসন।", "Hifz circles with rehals, cushions and the teacher's seat.", "حلقات التحفيظ بالرحلات والوسائد ومجلس المعلم.") },
+        { n: t3("আইবিটি ডিজিটাল স্টুডিও", "IBT Digital Studio", "الاستوديو الرقمي للوقف"), k: "studio", t: t3("আলোচনা, পডকাস্ট ও অনলাইন কোর্স রেকর্ডিংয়ের স্টুডিও।", "A studio to record talks, podcasts and online courses.", "استوديو لتسجيل الدروس والبودكاست والدورات.") }
+      ] },
+    { id: "academic", part: "IBT Academic Complex", real: true, fund: "academy", floors: 10, img: "render-academic", gal: ["render-academic", "design-academic-front", "design-academic-garden", "design-academic-day", "design-academic-corner"],
+      text: t3("U-আকৃতির ১০ তলা ভবন, সামনে খোলা প্রাঙ্গণ: কুল্লিয়াতুল কুরআন (বিএ, এমএ), আরবি ভাষা ইনস্টিটিউট, মডেল মাদরাসা ও আফটার স্কুল।", "A 10-storey U-shaped building around an open court: Kulliyatul Quran (BA, MA), the Arabic language institute, the model madrasa and after-school.", "مبنى من عشرة طوابق على شكل U حول ساحة مفتوحة: كلية القرآن ومعهد اللغة العربية والمدرسة النموذجية."),
+      rooms: [
+        { n: t3("অভ্যর্থনা", "Reception", "الاستقبال"), img: ["int-acad-reception"], t: t3("শিক্ষার্থী, অভিভাবক ও অতিথিদের প্রথম দেখা।", "Where students, parents and guests arrive.", "حيث يستقبل الطلاب والأولياء والضيوف.") },
+        { n: t3("শ্রেণিকক্ষ", "Classroom", "فصل دراسي"), img: ["int-acad-classroom"], t: t3("আলো-বাতাসপূর্ণ শ্রেণিকক্ষ।", "A bright, airy classroom.", "فصل مضيء جيد التهوية.") },
+        { n: t3("মাল্টিপারপাস হল", "Multipurpose hall", "قاعة متعددة الأغراض"), img: ["int-acad-hall"], t: t3("অনুষ্ঠান, সেমিনার ও সমাবেশের হল।", "For events, seminars and gatherings.", "للفعاليات والندوات واللقاءات.") },
+        { n: t3("কনফারেন্স রুম", "Conference room", "غرفة الاجتماعات"), img: ["int-acad-meeting"], t: t3("সভা ও একাডেমিক আলোচনা।", "Meetings and academic discussions.", "الاجتماعات والنقاشات الأكاديمية.") },
+        { n: t3("শিক্ষকদের কক্ষ", "Teachers' room", "غرفة المعلمين"), img: ["int-acad-teachers"], t: t3("শিক্ষকদের প্রস্তুতি ও বিশ্রামের জায়গা।", "Where teachers prepare and rest.", "مكان إعداد المعلمين وراحتهم.") },
+        { n: t3("ডাইনিং", "Dining hall", "قاعة الطعام"), img: ["int-acad-dining"], t: t3("শিক্ষার্থীদের খাবারের হল।", "The students' dining hall.", "قاعة طعام الطلاب.") },
+        { n: t3("প্রদর্শনী", "Display area", "منطقة العرض"), img: ["int-acad-display"], t: t3("প্রতিষ্ঠানের কাজ ও অর্জনের প্রদর্শনী।", "Showing the institution's work and achievements.", "عرض أعمال المؤسسة وإنجازاتها.") },
+        { n: t3("অভিভাবকদের অপেক্ষাকক্ষ", "Parents' waiting area", "منطقة انتظار الأولياء"), img: ["int-acad-parents"], t: t3("অভিভাবকদের জন্য আলাদা বসার জায়গা।", "A separate seating area for parents.", "منطقة جلوس خاصة بالأولياء.") },
+        { n: t3("অতিথি লাউঞ্জ", "Guest lounge", "صالة الضيوف"), img: ["int-acad-lounge"], t: t3("অতিথি ও আলেমদের অভ্যর্থনা।", "For welcoming guests and scholars.", "لاستقبال الضيوف والعلماء.") }
+      ] },
+    { id: "taibah", part: "Taibah Academic Tower", fund: "dawah", floors: 10, img: "tour-taibah", text: t3("তাইবাহ একাডেমি, তাইবাহ পাবলিশার ও তাইবাহ আইটি: অনলাইন শিক্ষা, প্রকাশনা ও প্রযুক্তি।", "Taibah Academy, Taibah Publisher and Taibah IT: online learning, publishing and technology.", "أكاديمية طيبة ودار طيبة للنشر وطيبة لتقنية المعلومات."),
+      rooms: [{ n: t3("অনলাইন ক্লাস স্টুডিও", "Online class studio", "استوديو الدروس المباشرة"), k: "studio", t: t3("তাইবাহ একাডেমির লাইভ ক্লাস ও কোর্স রেকর্ডিং।", "Live classes and course recording for Taibah Academy.", "الدروس المباشرة وتسجيل دورات أكاديمية طيبة.") }, { n: t3("তাইবাহ পাবলিশার", "Taibah Publisher", "دار طيبة للنشر"), k: "office", t: t3("সম্পাদনা, অনুবাদ ও প্রকাশনার দপ্তর।", "Editing, translation and publishing office.", "مكتب التحرير والترجمة والنشر.") }, { n: t3("তাইবাহ আইটি ল্যাব", "Taibah IT lab", "مختبر طيبة لتقنية المعلومات"), k: "itlab", t: t3("প্রোগ্রামিং ও ডিজিটাল দক্ষতার প্রশিক্ষণ।", "Training in programming and digital skills.", "تدريب على البرمجة والمهارات الرقمية.") }] },
+    { id: "mm-girls", part: "Model Madrasah Girls' Section", fund: "kulliya", floors: 10, img: "tour-girls", text: t3("মেয়েদের জন্য আলাদা ও নিরাপদ ক্যাম্পাসে মডেল মাদরাসা।", "The model madrasa for girls on a separate, secure campus.", "المدرسة النموذجية للبنات في حرم مستقل وآمن."),
+      rooms: [{ n: t3("শ্রেণিকক্ষ", "Classroom", "فصل دراسي"), k: "classroom", t: t3("ছাত্রীদের শ্রেণিকক্ষ।", "A classroom for girls.", "فصل للطالبات.") }, { n: t3("হিফয হালাকা", "Hifz circle", "حلقة التحفيظ"), k: "hifz", t: t3("ছাত্রীদের কুরআন হিফয।", "Qur'an memorisation for girls.", "تحفيظ القرآن للطالبات.") }] },
+    { id: "kq-girls", part: "Kulliyatul Quran Girls' Section", fund: "kulliya", floors: 10, img: "tour-girls", text: t3("কুল্লিয়াতুল কুরআন গার্লস হায়ার সেকশন: উচ্চতর ইসলামী শিক্ষা।", "Kulliyatul Quran girls' higher section: advanced Islamic studies.", "القسم العالي للبنات في كلية القرآن."),
+      rooms: [{ n: t3("লেকচার থিয়েটার", "Lecture theatre", "مدرج المحاضرات"), k: "lecture", t: t3("উচ্চতর ক্লাস ও সেমিনার।", "Advanced classes and seminars.", "الدروس العليا والندوات.") }, { n: t3("লাইব্রেরি", "Library", "المكتبة"), k: "library", t: t3("ছাত্রীদের পাঠাগার।", "The girls' library.", "مكتبة الطالبات.") }] },
+    { id: "girls-hostel", part: "Girls' Hostel", fund: "kulliya", floors: 10, img: "tour-girls", text: t3("দূর থেকে আসা ছাত্রীদের নিরাপদ আবাসন।", "Safe housing for girls who come from afar.", "سكن آمن للطالبات القادمات من بعيد."),
+      rooms: [{ n: t3("আবাসিক কক্ষ", "Residence room", "غرفة السكن"), k: "dorm", t: t3("পড়ার টেবিলসহ আবাসিক কক্ষ।", "A room with beds and study desks.", "غرفة بأسرّة ومكاتب للدراسة.") }, { n: t3("ডাইনিং", "Dining hall", "قاعة الطعام"), k: "dining", t: t3("হোস্টেলের খাবারের হল।", "The hostel dining hall.", "قاعة طعام السكن.") }] },
+    { id: "dormitory", part: "Teachers' Dormitory", fund: "kulliya", floors: 10, img: "tour-girls", text: t3("শিক্ষকদের ক্যাম্পাসেই থাকার ব্যবস্থা।", "On-campus housing for teachers.", "سكن المعلمين داخل الحرم."),
+      rooms: [{ n: t3("আবাসিক কক্ষ", "Residence", "السكن"), k: "dorm", t: t3("শিক্ষকদের আবাসিক কক্ষ।", "Teachers' residence.", "سكن المعلمين.") }, { n: t3("কমন লাউঞ্জ", "Common lounge", "الصالة المشتركة"), k: "lounge", t: t3("বিশ্রাম ও আলোচনার জায়গা।", "For rest and conversation.", "للراحة والحديث.") }] },
+    { id: "school-em", part: "Islamic School (English Medium)", fund: "academy", floors: 10, img: "tour-edu", text: t3("ইংলিশ মিডিয়াম কারিকুলামে ইসলামিক স্কুল।", "An Islamic school with an English-medium curriculum.", "مدرسة إسلامية بمنهج إنجليزي."),
+      rooms: [{ n: t3("শ্রেণিকক্ষ", "Classroom", "فصل دراسي"), k: "classroom", t: t3("স্কুলের শ্রেণিকক্ষ।", "A school classroom.", "فصل مدرسي.") }, { n: t3("বিজ্ঞানাগার", "Science lab", "مختبر العلوم"), k: "lab", t: t3("হাতে-কলমে বিজ্ঞান শিক্ষা।", "Hands-on science.", "تعلم العلوم عمليًا.") }] },
+    { id: "tti", part: "Teachers Training Institute", fund: "academy", floors: 10, img: "tour-edu", text: t3("মাদরাসা ও স্কুলের শিক্ষকদের পেশাগত প্রশিক্ষণ।", "Professional training for madrasa and school teachers.", "تدريب مهني لمعلمي المدارس."),
+      rooms: [{ n: t3("প্রশিক্ষণ কক্ষ", "Training room", "قاعة التدريب"), k: "training", t: t3("কর্মশালা ও প্রশিক্ষণ।", "Workshops and training.", "ورش العمل والتدريب.") }, { n: t3("অডিটোরিয়াম", "Auditorium", "القاعة الكبرى"), k: "lecture", t: t3("বড় প্রশিক্ষণ ও সম্মেলন।", "Large trainings and conferences.", "التدريبات الكبيرة والمؤتمرات.") }] },
+    { id: "research", part: "Scientific Research Center", fund: "dawah", floors: 10, img: "tour-edu", text: t3("কুরআন-সুন্নাহর আলোকে বিজ্ঞান ও সমকালীন বিষয়ে গবেষণা।", "Research in science and current issues in the light of the Qur'an and Sunnah.", "البحث في العلوم والقضايا المعاصرة في ضوء الكتاب والسنة."),
+      rooms: [{ n: t3("গবেষণাগার", "Laboratory", "المختبر"), k: "lab", t: t3("গবেষণার ল্যাব।", "A research laboratory.", "مختبر بحثي.") }, { n: t3("গবেষণা লাইব্রেরি", "Research library", "المكتبة البحثية"), k: "library", t: t3("গবেষকদের পাঠাগার।", "A library for researchers.", "مكتبة للباحثين.") }] },
+    { id: "school-nctb", part: "Islamic School (NCTB)", fund: "academy", floors: 10, img: "tour-edu", text: t3("জাতীয় কারিকুলামে (এনসিটিবি) ইসলামিক স্কুল।", "An Islamic school following the national (NCTB) curriculum.", "مدرسة إسلامية بالمنهج الوطني."),
+      rooms: [{ n: t3("শ্রেণিকক্ষ", "Classroom", "فصل دراسي"), k: "classroom", t: t3("স্কুলের শ্রেণিকক্ষ।", "A school classroom.", "فصل مدرسي.") }, { n: t3("কম্পিউটার ল্যাব", "Computer lab", "مختبر الحاسوب"), k: "itlab", t: t3("আইসিটি শিক্ষা।", "ICT lessons.", "دروس تقنية المعلومات.") }] },
+    { id: "boys-hostel", part: "Boys' Hostel", fund: "kulliya", floors: 10, text: t3("দূর থেকে আসা ছাত্রদের আবাসন ও খাবারের ব্যবস্থা।", "Housing and meals for boys who come from afar.", "سكن وطعام للطلاب القادمين من بعيد."),
+      rooms: [{ n: t3("আবাসিক কক্ষ", "Residence room", "غرفة السكن"), k: "dorm", t: t3("পড়ার টেবিলসহ আবাসিক কক্ষ।", "A room with beds and study desks.", "غرفة بأسرّة ومكاتب للدراسة.") }, { n: t3("ডাইনিং", "Dining hall", "قاعة الطعام"), k: "dining", t: t3("হোস্টেলের খাবারের হল।", "The hostel dining hall.", "قاعة طعام السكن.") }] },
+    { id: "museum", part: "Islamic Museum", fund: "dawah", floors: 10, text: t3("ইসলামী সভ্যতা, পাণ্ডুলিপি ও ইতিহাসের প্রদর্শনী।", "Exhibitions on Islamic civilisation, manuscripts and history.", "معارض الحضارة الإسلامية والمخطوطات والتاريخ."),
+      rooms: [{ n: t3("প্রদর্শনী গ্যালারি", "Exhibition gallery", "قاعة العرض"), k: "museum", t: t3("কাচের শোকেস ও দেয়ালে প্রদর্শনী।", "Glass cases and wall exhibits.", "خزائن زجاجية ومعروضات جدارية.") }] },
+    { id: "club", part: "Senior Citizens' & Youth Club", fund: "sadaqah", floors: 10, text: t3("প্রবীণদের সম্মানজনক সময় ও তরুণদের জন্য ইসলামিক ক্লাব।", "Time with dignity for elders and an Islamic club for young people.", "وقت كريم لكبار السن ونادٍ إسلامي للشباب."),
+      rooms: [{ n: t3("প্রবীণদের লাউঞ্জ", "Seniors' lounge", "صالة كبار السن"), k: "lounge", t: t3("বই, আলোচনা ও বিশ্রাম।", "Books, conversation and rest.", "الكتب والحديث والراحة.") }, { n: t3("যুব কার্যক্রম হল", "Youth activity hall", "قاعة أنشطة الشباب"), k: "youth", t: t3("খেলাধুলা ও তরুণদের কার্যক্রম।", "Games and youth programmes.", "الألعاب وبرامج الشباب.") }] }
+  ];
+  IBT.tourData = B;
+  function partOf(b) { var out = null; ((C().masterplan || {}).groups || []).forEach(function (g) { g.parts.forEach(function (p) { if (p.name && p.name.en === b.part) out = p; }); }); return out; }
+  function nameOf(b) { var p = partOf(b); return p ? L(p.name) : b.id; }
+
+  /* ---------- page ---------- */
+  var ST = { b: null, r: null, ri: 0, busy: false }, SC = null, ROOM = null;
+  function conceptTag(real) { return real ? '<span class="tr-tag real">' + icon("check") + L({ bn: "আর্কিটেক্টের নকশা", en: "Architect's design", ar: "تصميم المعماري" }) + "</span>" : '<span class="tr-tag">' + icon("info") + L({ bn: "ধারণাচিত্র · চূড়ান্ত নকশা নয়", en: "Concept · not the final design", ar: "تصور مبدئي · ليس التصميم النهائي" }) + "</span>"; }
+  P.tour = function () {
+    return '<section class="tour-wrap"><div class="tour" id="tourApp" data-state="map">' +
+      '<canvas class="tr-map" aria-label="' + esc(L({ bn: "৩ডি মাস্টারপ্ল্যান", en: "3D master plan", ar: "المخطط ثلاثي الأبعاد" })) + '"></canvas><div class="tr-pins"></div>' +
+      '<div class="tr-view" aria-live="polite"></div>' +
+      '<div class="tr-top"><button type="button" class="tr-back" data-tr="back" hidden>' + icon("prev") + "<span>" + L({ bn: "পেছনে", en: "Back", ar: "رجوع" }) + '</span></button><nav class="tr-crumb"></nav></div>' +
+      '<aside class="tr-card"></aside>' +
+      '<div class="tr-intro"><span class="eyebrow">' + L({ bn: "ভার্চুয়াল ট্যুর", en: "Virtual tour", ar: "جولة افتراضية" }) + '</span><h1>' + L({ bn: "ইমাম বুখারী ট্রাস্ট ক্যাম্পাস ঘুরে দেখুন", en: "Walk through the Imam Bukhari Trust campus", ar: "تجوّل في حرم وقف الإمام البخاري" }) + "</h1><p>" + L({ bn: "যেকোনো ভবনে চাপুন, ভেতরে ঢুকে রুমগুলো দেখুন। ঘোরাতে টেনে ধরুন।", en: "Tap any building and step inside its rooms. Drag to look around.", ar: "اضغط على أي مبنى وادخل غرفه. اسحب للنظر حولك." }) + "</p></div>" +
+      "</div></section>" +
+      '<section class="section tight"><div class="wrap"><div class="sec-head"><div><span class="eyebrow">' + L({ bn: "সব ভবন", en: "All buildings", ar: "كل المباني" }) + '</span><h2 class="h-section">' + L({ bn: "মাস্টারপ্ল্যানের ভবনসমূহ", en: "Buildings in the master plan", ar: "مباني المخطط العام" }) + '</h2></div></div><div class="tr-index">' +
+      B.map(function (b, i) { return '<button type="button" class="tr-ix" data-tr-b="' + b.id + '">' + (b.img ? '<img src="' + esc(I(b.img)) + '" alt="" loading="lazy">' : '<span class="tr-ix-3d">' + icon("cube") + "</span>") + "<b>" + (i + 1) + ". " + esc(nameOf(b)) + "</b><small>" + b.rooms.length + " " + L({ bn: "টি রুম", en: "rooms", ar: "غرف" }) + " · " + (b.real ? L({ bn: "আসল নকশা", en: "real design", ar: "تصميم حقيقي" }) : L({ bn: "ধারণা", en: "concept", ar: "تصور" })) + "</small></button>"; }).join("") +
+      '</div><p class="faint tr-note">' + icon("info") + L({ bn: "মাসজিদ ও একাডেমিক কমপ্লেক্সের ছবি আর্কিটেক্টের নকশা থেকে নেওয়া। অন্য ভবন ও রুমের ছবি এবং ৩ডি রুম শুধু ধারণা দেওয়ার জন্য বানানো; এগুলোর নকশা এখনো চূড়ান্ত হয়নি।", en: "Masjid and academic complex images are from the architect's design. Images and 3D rooms for the other buildings are concepts to give an idea; their designs are not final yet.", ar: "صور المسجد والمجمع الأكاديمي من تصميم المعماري، أما المباني الأخرى فتصورات مبدئية لم تُعتمد بعد." }) + "</p></div></section>";
+  };
+
+  function app() { return $("#tourApp"); }
+  function setState(s) { var a = app(); if (a) a.dataset.state = s; }
+  function crumb() {
+    var parts = ['<button type="button" data-tr="home">' + icon("pin") + L({ bn: "ক্যাম্পাস", en: "Campus", ar: "الحرم" }) + "</button>"];
+    if (ST.b) parts.push(ST.r != null ? '<button type="button" data-tr="bld">' + esc(nameOf(ST.b)) + "</button>" : "<span>" + esc(nameOf(ST.b)) + "</span>");
+    if (ST.b && ST.r != null) parts.push("<span>" + esc(L(ST.b.rooms[ST.r].n)) + "</span>");
+    $(".tr-crumb").innerHTML = parts.join('<i aria-hidden="true">›</i>');
+    $("[data-tr=back]").hidden = !ST.b;
+  }
+  function giveBtn(fund, label) { return '<button type="button" class="btn primary sm" data-give="' + esc(fund) + '" data-label="' + esc(label) + '">' + icon("heart") + U("donate") + "</button>"; }
+  function cardMap() {
+    $(".tr-card").innerHTML = '<h2>' + L({ bn: "কোথায় যেতে চান?", en: "Where to?", ar: "إلى أين؟" }) + '</h2><div class="tr-list">' + B.map(function (b, i) { return '<button type="button" data-tr-b="' + b.id + '"><i>' + (i + 1) + "</i><span>" + esc(nameOf(b)) + "</span>" + (b.real ? '<em class="ok">' + icon("check") + "</em>" : "") + "</button>"; }).join("") + "</div>";
+  }
+  function cardBld(b) {
+    var name = nameOf(b);
+    $(".tr-card").innerHTML = conceptTag(b.real) + "<h2>" + esc(name) + '</h2><p class="tr-meta">' + h.digits(b.floors) + " " + L({ bn: "তলা", en: "storeys", ar: "طوابق" }) + "</p><p>" + T(b.text) + '</p><h3>' + L({ bn: "ভেতরে ঢুকুন", en: "Step inside", ar: "ادخل" }) + '</h3><div class="tr-list rooms">' +
+      b.rooms.map(function (r, i) { return '<button type="button" data-tr-r="' + i + '"><i>' + icon(r.img ? "eye" : "cube") + "</i><span>" + esc(L(r.n)) + "</span></button>"; }).join("") + '</div><div class="tr-act">' + giveBtn(b.fund, name) + (b.id === "masjid" || b.id === "academic" ? '<a class="btn sm" href="#project-ibjmc">' + L({ bn: "প্রকল্পের বিস্তারিত", en: "Project details", ar: "تفاصيل المشروع" }) + h.ARROW + "</a>" : "") + "</div>";
+  }
+  function cardRoom(b, i) {
+    var r = b.rooms[i], name = L(r.n), n = b.rooms.length;
+    $(".tr-card").innerHTML = conceptTag(b.real && !!r.img) + "<h2>" + esc(name) + '</h2><p class="tr-meta">' + esc(nameOf(b)) + "</p><p>" + T(r.t) + "</p>" + (r.k ? '<p class="faint tr-how">' + icon("eye") + L({ bn: "টেনে চারদিকে দেখুন, স্ক্রল করে কাছে-দূরে।", en: "Drag to look around; scroll to zoom.", ar: "اسحب للنظر حولك ومرّر للتكبير." }) + "</p>" : "") +
+      (r.img && r.img.length > 1 ? '<div class="tr-thumbs">' + r.img.map(function (x, j) { return '<button type="button" data-tr-i="' + j + '" aria-pressed="' + (j === ST.ri) + '"><img src="' + esc(I(x)) + '" alt=""></button>'; }).join("") + "</div>" : "") +
+      '<div class="tr-act"><button type="button" class="btn sm" data-tr-r="' + ((i - 1 + n) % n) + '">‹ ' + L({ bn: "আগের রুম", en: "Previous", ar: "السابق" }) + '</button><button type="button" class="btn sm" data-tr-r="' + ((i + 1) % n) + '">' + L({ bn: "পরের রুম", en: "Next", ar: "التالي" }) + " ›</button>" + giveBtn(b.fund, nameOf(b)) + "</div>" +
+      (n < 2 ? "" : '<h3 class="tr-more">' + L({ bn: "এই ভবনের অন্য রুম", en: "Other rooms here", ar: "غرف أخرى هنا" }) + '</h3><div class="tr-list rooms">' + b.rooms.map(function (x, j) { return j === i ? "" : '<button type="button" data-tr-r="' + j + '"><i>' + icon(x.img ? "eye" : "cube") + "</i><span>" + esc(L(x.n)) + "</span></button>"; }).join("") + "</div>");
+  }
+  function clearRoom() { if (ROOM) { try { ROOM.destroy(); } catch (e) { } ROOM = null; } }
+  function showView(html, cls) {
+    var v = $(".tr-view"); clearRoom();
+    var n = document.createElement("div"); n.className = "tr-layer " + (cls || ""); n.innerHTML = html; v.appendChild(n);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { n.classList.add("on"); }); });
+    $$(".tr-layer", v).forEach(function (o) { if (o !== n) { o.classList.add("out"); setTimeout(function () { o.remove(); }, 700); } });
+    return n;
+  }
+  function hideView() { var v = $(".tr-view"); clearRoom(); $$(".tr-layer", v).forEach(function (o) { o.classList.add("out"); setTimeout(function () { o.remove(); }, 700); }); }
+
+  function goHome() {
+    ST.b = null; ST.r = null; hideView(); setState("map"); crumb(); cardMap();
+    if (SC) SC.flyTo({ home: true }, 1300, function () { if (SC.resume) SC.resume(); });
+  }
+  function goBld(id, fromRoom) {
+    var b = B.filter(function (x) { return x.id === id; })[0]; if (!b) return;
+    ST.b = b; ST.r = null; crumb(); cardBld(b);
+    var p = partOf(b);
+    function show() {
+      setState("bld");
+      if (b.img) showView('<img class="tr-photo kb" src="' + esc(I(b.img)) + '" alt="' + esc(nameOf(b)) + '">' + (b.gal && b.gal.length > 1 ? '<div class="tr-gal">' + b.gal.map(function (g) { return '<button type="button" data-tr-g="' + g + '"><img src="' + esc(I(g)) + '" alt=""></button>'; }).join("") + "</div>" : ""), "bld");
+      else hideView();
+    }
+    if (fromRoom || !SC || !p) { show(); if (SC && p && !b.img) SC.flyTo({ x: p.x, z: p.z, y: 3, dist: 26, el: 0.32 }, 900); return; }
+    setState("fly"); SC.flyTo({ x: p.x, z: p.z, y: 3, dist: b.img ? 18 : 26, el: b.img ? 0.22 : 0.32 }, 1500, show);
+  }
+  function goRoom(i) {
+    var b = ST.b; if (!b) return; var r = b.rooms[i]; ST.r = i; ST.ri = 0; crumb(); cardRoom(b, i); setState("room");
+    if (r.img) { showView('<img class="tr-photo kb" src="' + esc(I(r.img[0])) + '" alt="' + esc(L(r.n)) + '">', "room"); return; }
+    var lay = showView('<canvas class="tr-room" aria-label="' + esc(L(r.n)) + '"></canvas><div class="tr-badge3d">' + icon("cube") + L({ bn: "৩ডি ধারণা", en: "3D concept", ar: "تصور ثلاثي الأبعاد" }) + "</div>", "room");
+    window.IBT3D.load().then(function () { var cv = $("canvas", lay); if (!cv || ST.r !== i) return; ROOM = window.IBTRoom && window.IBTRoom.mount(cv, r.k, { theme: h.state && h.state.theme, reduced: matchMedia("(prefers-reduced-motion: reduce)").matches }); });
+  }
+
+  function mountMap() {
+    var a = app(); if (!a || !window.IBT3D) return;
+    var cv = $(".tr-map", a), pins = $(".tr-pins", a);
+    var groups = ((C().masterplan || {}).groups || []).map(function (g) { return { id: g.id, label: "", parts: g.parts.map(function (p) { var q = { x: p.x, z: p.z, w: p.w, d: p.d, kind: p.kind, ghostFloors: p.ghostFloors, name: L(p.name) }; if (p.status === "mosque") { q.kind = "masjid"; q.floors = [1, 2, 3, 4, 5, 6].map(function () { return "done"; }); } if (p.status === "academic") q.floors = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function () { return "done"; }); return q; }) }; });
+    pins.innerHTML = B.map(function (b, i) { return '<button type="button" class="tr-pin" data-tr-b="' + b.id + '"><i>' + (i + 1) + "</i><span>" + esc(nameOf(b)) + "</span></button>"; }).join("");
+    var pinEls = $$(".tr-pin", pins), parts = B.map(partOf);
+    window.IBT3D.load().then(function () {
+      if (!app()) return;
+      SC = window.IBT3D.mount(cv, { vision: true, groups: groups, context: (C().masterplan || {}).context, theme: h.state && h.state.theme, noAutoRot: false, az: 0.55,
+        onFrame: function () {
+          if (!SC || !SC.project) return;
+          var st = app() && app().dataset.state;
+          pinEls.forEach(function (el, i) { var p = parts[i]; if (!p) return; var q = SC.project(p.x, B[i].floors * 0.42 + 0.8, p.z); el.style.transform = "translate(" + q.x.toFixed(1) + "px," + q.y.toFixed(1) + "px)"; el.classList.toggle("hid", !q.vis || st !== "map"); });
+        } });
+      if (!SC) { a.classList.add("no3d"); return; }
+      h.scenes && h.scenes().push(SC);
+    }).catch(function () { a.classList.add("no3d"); });
+    crumb(); cardMap();
+  }
+
+  document.addEventListener("click", function (e) {
+    if (!app() || !e.target.closest) return;
+    var t = e.target.closest("[data-tr],[data-tr-b],[data-tr-r],[data-tr-i],[data-tr-g]"); if (!t) return;
+    if (t.dataset.trB) { if (!t.closest("#tourApp")) app().scrollIntoView({ behavior: "smooth", block: "start" }); goBld(t.dataset.trB); return; }
+    if (t.dataset.trR != null && t.dataset.trR !== undefined) { goRoom(+t.dataset.trR); return; }
+    if (t.dataset.trI != null) { var r = ST.b.rooms[ST.r]; ST.ri = +t.dataset.trI; showView('<img class="tr-photo kb" src="' + esc(I(r.img[ST.ri])) + '" alt="' + esc(L(r.n)) + '">', "room"); $$("[data-tr-i]").forEach(function (x) { x.setAttribute("aria-pressed", String(+x.dataset.trI === ST.ri)); }); return; }
+    if (t.dataset.trG) { var im = $(".tr-view .tr-layer.on .tr-photo"); if (im) { im.classList.remove("kb"); void im.offsetWidth; im.src = I(t.dataset.trG); im.classList.add("kb"); } return; }
+    var a = t.dataset.tr;
+    if (a === "home") goHome();
+    else if (a === "bld" && ST.b) goBld(ST.b.id, true);
+    else if (a === "back") { if (ST.r != null) goBld(ST.b.id, true); else goHome(); }
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && app() && ST.b && !$("#gsheet")) { if (ST.r != null) goBld(ST.b.id, true); else goHome(); } });
+
+  IBT.afterHooks.push(function (route) {
+    if (route !== "tour") { clearRoom(); SC = null; return; }
+    ST = { b: null, r: null, ri: 0 }; mountMap();
+  });
+
+  // menu + a call to action on the future page and project page
+  (IBT.NAVG || []).forEach(function (g) { if (g[0] === "projects" && !g[2].some(function (c) { return c[0] === "tour"; })) g[2].splice(1, 0, ["tour", "nav_tour"]); });
+  IBT.afterHooks.push(function (route) {
+    if ((route !== "future" && route !== "project-ibjmc") || $("#main .tr-cta")) return;
+    var at = $("#main #future-film") || $("#main section:nth-of-type(2)"); if (!at) return;
+    at.insertAdjacentHTML("beforebegin", '<section class="section tight tr-cta"><div class="wrap"><a class="tr-cta-in" href="#tour"><img src="' + esc(I("tour-taibah")) + '" alt=""><div><span class="eyebrow">' + L({ bn: "নতুন · ভার্চুয়াল ট্যুর", en: "New · virtual tour", ar: "جديد · جولة افتراضية" }) + "</span><h2>" + L({ bn: "পুরো ক্যাম্পাস ঘুরে দেখুন, ভবনের ভেতরে ঢুকুন", en: "Tour the whole campus and step inside the buildings", ar: "تجوّل في الحرم وادخل المباني" }) + "</h2><span class=\"btn primary\">" + icon("cube") + L({ bn: "ট্যুর শুরু করুন", en: "Start the tour", ar: "ابدأ الجولة" }) + h.ARROW + "</span></div></a></div></section>");
+  });
+})();

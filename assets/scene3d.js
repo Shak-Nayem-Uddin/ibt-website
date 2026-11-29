@@ -359,16 +359,21 @@
     canvas.addEventListener("click", function () { canvas.dataset.focus = "1"; });
     function zoomBy(f) { dist = Math.max(minD, Math.min(maxD, dist * f)); placeCam(); autoRot = false; lastInteract = performance.now(); }
 
-    var visible = true, raf = 0, io = null;
+    var visible = true, raf = 0, io = null, fly = null, home = null;
     if (window.IntersectionObserver && !opts.snapshot) { io = new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible && !raf) loop(); }); io.observe(canvas); }
     function loop() {
       raf = 0; if (!visible) return;
       if (!autoRot && !drag && !opts.snapshot && performance.now() - lastInteract > 7000 && !reduced) { autoRot = true; baseAz = az - Math.sin(rotT) * 0.28; }
-      if (autoRot) { rotT += 0.0035; az = baseAz + Math.sin(rotT) * 0.28; placeCam(); }
-      renderer.render(scene, camera); updateLabels(); if (!opts.snapshot) raf = requestAnimationFrame(loop);
+      if (fly) {
+        var ft = Math.min(1, (performance.now() - fly.t0) / fly.ms), fe = ft < 0.5 ? 4 * ft * ft * ft : 1 - Math.pow(-2 * ft + 2, 3) / 2;
+        target.set(fly.a.x + (fly.b.x - fly.a.x) * fe, fly.a.y + (fly.b.y - fly.a.y) * fe, fly.a.z + (fly.b.z - fly.a.z) * fe);
+        dist = fly.a.dist + (fly.b.dist - fly.a.dist) * fe; el = fly.a.el + (fly.b.el - fly.a.el) * fe; az = fly.a.az + fly.dAz * fe; baseAz = az; rotT = 0; placeCam();
+        if (ft >= 1) { var cb = fly.cb; fly = null; if (cb) cb(); }
+      } else if (autoRot && !opts.noAutoRot) { rotT += 0.0035; az = baseAz + Math.sin(rotT) * 0.28; placeCam(); }
+      renderer.render(scene, camera); updateLabels(); if (opts.onFrame) opts.onFrame(); if (!opts.snapshot) raf = requestAnimationFrame(loop);
     }
     if (opts.view) { az = opts.view.az; el = opts.view.el; if (opts.view.tx != null) target.set(opts.view.tx, opts.view.ty || 2, opts.view.tz); }
-    resize(); placeCam(); if (opts.selected !== undefined) select(opts.selected, false); loop();
+    resize(); placeCam(); home = { x: target.x, y: target.y, z: target.z, dist: dist, el: el, az: az }; if (opts.selected !== undefined) select(opts.selected, false); loop();
     return {
       setTheme: function (t) {
         theme = t === "dark" ? "dark" : "light"; pal = PAL[theme];
@@ -381,6 +386,15 @@
       },
       setSelected: function (id) { select(id, false); },
       zoom: zoomBy,
+      // fly the camera to a point (x, z) at a distance; o.home returns to the opening view
+      flyTo: function (o, ms, cb) {
+        var b = o.home ? home : { x: o.x, y: o.y != null ? o.y : 4, z: o.z, dist: o.dist || 26, el: o.el != null ? o.el : 0.36, az: o.az != null ? o.az : az };
+        var dAz = ((b.az - az + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+        fly = { a: { x: target.x, y: target.y, z: target.z, dist: dist, el: el, az: az }, b: b, dAz: dAz, t0: performance.now(), ms: reduced ? 1 : (ms || 1400), cb: cb };
+        autoRot = false; lastInteract = performance.now() + 1e9; if (!raf) loop();
+      },
+      resume: function () { lastInteract = performance.now(); },
+      project: function (x, y, z) { v3.set(x, y, z).project(camera); return { x: (v3.x + 1) / 2 * canvas.clientWidth, y: (1 - v3.y) / 2 * canvas.clientHeight, vis: v3.z < 1 }; },
       reset: function () { fitted = false; az = baseAz = opts.az != null ? opts.az : 0.55; el = 0.52; rotT = 0; resize(); },
       render: function () { renderer.render(scene, camera); updateLabels(); },
       destroy: function () {
