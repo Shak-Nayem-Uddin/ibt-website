@@ -64,7 +64,7 @@
   ];
   // concept rooms: realistic Blender renders (Poly Haven CC0 assets) replace the procedural 3D rooms
   var RND = "classroom dining dorm hifz itlab lab lecture library lounge maktab museum office studio training youth".split(" ");
-  B.forEach(function (b) { b.rooms.forEach(function (r) { if (r.k && RND.indexOf(r.k) > -1) { r.img = ["rnd-" + r.k]; r.cg = true; delete r.k; } }); });
+  B.forEach(function (b) { b.rooms.forEach(function (r) { if (r.k && RND.indexOf(r.k) > -1) { r.img = ["rnd-" + r.k]; if (r.k !== "museum") { r.v = "files/tour/room-" + r.k + ".mp4"; r.vp = "vid-" + r.k; } r.cg = true; delete r.k; } }); });
   IBT.tourData = B;
   function partOf(b) { var out = null; ((C().masterplan || {}).groups || []).forEach(function (g) { g.parts.forEach(function (p) { if (p.name && p.name.en === b.part) out = p; }); }); return out; }
   function nameOf(b) { var p = partOf(b); return p ? L(p.name) : b.id; }
@@ -75,10 +75,10 @@
   P.tour = function () {
     return '<section class="tour-wrap"><div class="tour" id="tourApp" data-state="map">' +
       '<canvas class="tr-map" aria-label="' + esc(L({ bn: "৩ডি মাস্টারপ্ল্যান", en: "3D master plan", ar: "المخطط ثلاثي الأبعاد" })) + '"></canvas><div class="tr-pins"></div>' +
-      '<div class="tr-view" aria-live="polite"></div><div class="tr-nav"></div>' +
+      '<div class="tr-view" aria-live="polite"></div><div class="tr-nav"></div><div class="tr-film" aria-hidden="true"></div>' +
       '<div class="tr-top"><button type="button" class="tr-back" data-tr="back" hidden>' + CHEV(-1) + "<span>" + L({ bn: "পেছনে", en: "Back", ar: "رجوع" }) + '</span></button><nav class="tr-crumb"></nav></div>' +
       '<aside class="tr-card"></aside>' +
-      '<div class="tr-intro"><span class="eyebrow">' + L({ bn: "ভার্চুয়াল ট্যুর", en: "Virtual tour", ar: "جولة افتراضية" }) + '</span><h1>' + L({ bn: "ইমাম বুখারী ট্রাস্ট ক্যাম্পাস ঘুরে দেখুন", en: "Walk through the Imam Bukhari Trust campus", ar: "تجوّل في حرم وقف الإمام البخاري" }) + "</h1><p>" + L({ bn: "যেকোনো ভবনে চাপুন, ভেতরে ঢুকে রুমগুলো দেখুন। ঘোরাতে টেনে ধরুন।", en: "Tap any building and step inside its rooms. Drag to look around.", ar: "اضغط على أي مبنى وادخل غرفه. اسحب للنظر حولك." }) + "</p></div>" +
+      '<div class="tr-intro"><span class="eyebrow">' + L({ bn: "ভার্চুয়াল ট্যুর", en: "Virtual tour", ar: "جولة افتراضية" }) + '</span><h1>' + L({ bn: "ইমাম বুখারী ট্রাস্ট ক্যাম্পাস ঘুরে দেখুন", en: "Walk through the Imam Bukhari Trust campus", ar: "تجوّل في حرم وقف الإمام البخاري" }) + "</h1><p>" + L({ bn: "যেকোনো ভবনে চাপুন, ভেতরে ঢুকে রুমগুলো দেখুন। ঘোরাতে টেনে ধরুন।", en: "Tap any building and step inside its rooms. Drag to look around.", ar: "اضغط على أي مبنى وادخل غرفه. اسحب للنظر حولك." }) + '</p><button type="button" class="btn primary tr-play" data-tr="film">' + icon("play") + L({ bn: "ভিডিওর মতো পুরো ট্যুর দেখুন", en: "Watch the whole tour like a film", ar: "شاهد الجولة كاملة كفيلم" }) + "</button></div>" +
       "</div></section>" +
       '<section class="section tight"><div class="wrap"><div class="sec-head"><div><span class="eyebrow">' + L({ bn: "সব ভবন", en: "All buildings", ar: "كل المباني" }) + '</span><h2 class="h-section">' + L({ bn: "মাস্টারপ্ল্যানের ভবনসমূহ", en: "Buildings in the master plan", ar: "مباني المخطط العام" }) + '</h2></div></div><div class="tr-index">' +
       B.map(function (b, i) { return '<button type="button" class="tr-ix" data-tr-b="' + b.id + '">' + (b.img ? '<img src="' + esc(I(b.img)) + '" alt="" loading="lazy">' : '<span class="tr-ix-3d">' + icon("cube") + "</span>") + "<b>" + (i + 1) + ". " + esc(nameOf(b)) + "</b><small>" + b.rooms.length + " " + L({ bn: "টি রুম", en: "rooms", ar: "غرف" }) + " · " + (b.real ? L({ bn: "আসল নকশা", en: "real design", ar: "تصميم حقيقي" }) : L({ bn: "ধারণা", en: "concept", ar: "تصور" })) + "</small></button>"; }).join("") +
@@ -96,7 +96,7 @@
   }
   function giveBtn(fund, label, soft) { return '<button type="button" class="btn ' + (soft ? "gold" : "primary") + ' sm" data-give="' + esc(fund) + '" data-label="' + esc(label) + '">' + icon("heart") + U("donate") + "</button>"; }
   function cardMap() {
-    $(".tr-card").innerHTML = '<h2>' + L({ bn: "কোথায় যেতে চান?", en: "Where to?", ar: "إلى أين؟" }) + '</h2><div class="tr-list">' + B.map(function (b, i) { return '<button type="button" data-tr-b="' + b.id + '"><i>' + (i + 1) + "</i><span>" + esc(nameOf(b)) + "</span>" + (b.real ? '<em class="ok">' + icon("check") + "</em>" : "") + "</button>"; }).join("") + "</div>";
+    $(".tr-card").innerHTML = '<button type="button" class="btn primary sm tr-play tr-play-m" data-tr="film">' + icon("play") + L({ bn: "ভিডিওর মতো পুরো ট্যুর দেখুন", en: "Watch the whole tour like a film", ar: "شاهد الجولة كاملة كفيلم" }) + "</button>" + '<h2>' + L({ bn: "কোথায় যেতে চান?", en: "Where to?", ar: "إلى أين؟" }) + '</h2><div class="tr-list">' + B.map(function (b, i) { return '<button type="button" data-tr-b="' + b.id + '"><i>' + (i + 1) + "</i><span>" + esc(nameOf(b)) + "</span>" + (b.real ? '<em class="ok">' + icon("check") + "</em>" : "") + "</button>"; }).join("") + "</div>";
   }
   function pad(n) { return h.digits(n < 10 ? "0" + n : String(n)); }
   function strip(b, act) {
@@ -113,7 +113,7 @@
   function cardBld(b) {
     var name = nameOf(b);
     $(".tr-card").innerHTML = '<div class="tr-cap"><div class="tr-eye">' + conceptTag(b.real) + '<span class="tr-count">' + h.digits(b.floors) + " " + L({ bn: "তলা", en: "storeys", ar: "طوابق" }) + " · " + h.digits(b.rooms.length) + " " + L({ bn: "টি রুম", en: "rooms", ar: "غرف" }) + '</span></div><h2>' + esc(name) + "</h2><p>" + T(b.text) + '</p><div class="tr-act">' +
-      '<button type="button" class="btn primary sm" data-tr-r="0">' + icon("eye") + L({ bn: "ভেতরে ঢুকুন", en: "Step inside", ar: "ادخل" }) + "</button>" + giveBtn(b.fund, name, true) +
+      '<button type="button" class="btn primary sm" data-tr="film">' + icon("play") + L({ bn: "ভিডিওর মতো দেখুন", en: "Play as a film", ar: "شاهد كفيلم" }) + "</button>" + '<button type="button" class="btn sm ghost-light" data-tr-r="0">' + icon("eye") + L({ bn: "ভেতরে ঢুকুন", en: "Step inside", ar: "ادخل" }) + "</button>" + giveBtn(b.fund, name, true) +
       (b.id === "masjid" || b.id === "academic" ? '<a class="btn sm ghost-light" href="#project-ibjmc">' + L({ bn: "প্রকল্পের বিস্তারিত", en: "Project details", ar: "تفاصيل المشروع" }) + h.ARROW + "</a>" : "") + "</div></div>" + strip(b, -1);
     nav("");
   }
@@ -122,7 +122,7 @@
     $(".tr-card").innerHTML = '<div class="tr-cap"><div class="tr-eye">' + conceptTag(b.real && !!r.img && !r.cg) + '<span class="tr-count"><b>' + pad(i + 1) + "</b> / " + pad(n) + " · " + esc(nameOf(b)) + "</span></div><h2>" + esc(name) + "</h2><p>" + T(r.t) + "</p>" +
       (r.k ? '<p class="tr-how">' + icon("eye") + L({ bn: "টেনে চারদিকে দেখুন, স্ক্রল করে কাছে-দূরে।", en: "Drag to look around; scroll to zoom.", ar: "اسحب للنظر حولك ومرّر للتكبير." }) + "</p>" : "") +
       (r.img && r.img.length > 1 ? '<div class="tr-thumbs">' + r.img.map(function (x, j) { return '<button type="button" data-tr-i="' + j + '" aria-pressed="' + (j === ST.ri) + '"><img src="' + esc(I(x)) + '" alt=""></button>'; }).join("") + "</div>" : "") +
-      '<div class="tr-act">' + giveBtn(b.fund, nameOf(b), true) + '<button type="button" class="btn sm ghost-light" data-tr="bld">' + L({ bn: "ভবনের সারসংক্ষেপ", en: "Building overview", ar: "نظرة على المبنى" }) + "</button></div></div>" + strip(b, i);
+      '<div class="tr-act"><button type="button" class="btn primary sm" data-tr="film">' + icon("play") + L({ bn: "চালিয়ে দেখুন", en: "Play", ar: "تشغيل" }) + "</button>" + giveBtn(b.fund, nameOf(b), true) + '<button type="button" class="btn sm ghost-light" data-tr="bld">' + L({ bn: "ভবনের সারসংক্ষেপ", en: "Building overview", ar: "نظرة على المبنى" }) + "</button></div></div>" + strip(b, i);
     nav(n < 2 ? "" : '<button type="button" class="tr-arrow prev" data-tr-r="' + ((i - 1 + n) % n) + '" aria-label="' + esc(L({ bn: "আগের রুম", en: "Previous room", ar: "الغرفة السابقة" })) + '">' + CHEV(-1) + '</button><button type="button" class="tr-arrow next" data-tr-r="' + ((i + 1) % n) + '" aria-label="' + esc(L({ bn: "পরের রুম", en: "Next room", ar: "الغرفة التالية" })) + '">' + CHEV(1) + "</button>");
     setTimeout(centreStrip, 60);
     [b.rooms[(i + 1) % n], b.rooms[(i - 1 + n) % n]].forEach(function (x) { if (x && x.img) { var im = new Image(); im.src = I(x.img[0]); } });
@@ -132,7 +132,7 @@
     var v = $(".tr-view"); clearRoom();
     var n = document.createElement("div"); n.className = "tr-layer " + (cls || ""); n.innerHTML = html; v.appendChild(n);
     requestAnimationFrame(function () { requestAnimationFrame(function () { n.classList.add("on"); }); });
-    $$(".tr-layer", v).forEach(function (o) { if (o !== n) { o.classList.add("out"); setTimeout(function () { o.remove(); }, 700); } });
+    $$(".tr-layer", v).forEach(function (o) { if (o !== n) { o.classList.add("under"); var vv = $("video", o); setTimeout(function () { if (vv) { vv.pause(); vv.removeAttribute("src"); vv.load(); } o.remove(); }, 1300); } });
     return n;
   }
   function hideView() { var v = $(".tr-view"); clearRoom(); $$(".tr-layer", v).forEach(function (o) { o.classList.add("out"); setTimeout(function () { o.remove(); }, 700); }); }
@@ -155,6 +155,11 @@
   }
   function goRoom(i) {
     var b = ST.b; if (!b) return; var r = b.rooms[i]; ST.r = i; ST.ri = 0; crumb(); cardRoom(b, i); setState("room");
+    if (r.v) {
+      var lv = showView('<video class="tr-photo tr-vid" src="' + esc(r.v) + '" poster="' + esc(I(r.vp || r.img[0])) + '" muted loop playsinline preload="auto"' + (RM() ? "" : " autoplay") + ' aria-label="' + esc(L(r.n)) + '"></video>', "room");
+      var vd = $("video", lv); if (vd && !RM()) { vd.muted = true; var pr = vd.play(); if (pr && pr.catch) pr.catch(function () { }); }
+      return;
+    }
     if (r.img) { showView('<img class="tr-photo kb" src="' + esc(I(r.img[0])) + '" alt="' + esc(L(r.n)) + '">', "room"); return; }
     var lay = showView('<canvas class="tr-room" aria-label="' + esc(L(r.n)) + '"></canvas><div class="tr-badge3d">' + icon("cube") + L({ bn: "৩ডি ধারণা", en: "3D concept", ar: "تصور ثلاثي الأبعاد" }) + "</div>", "room");
     window.IBT3D.load().then(function () { var cv = $("canvas", lay); if (!cv || ST.r !== i) return; ROOM = window.IBTRoom && window.IBTRoom.mount(cv, r.k, { theme: h.state && h.state.theme, reduced: matchMedia("(prefers-reduced-motion: reduce)").matches }); });
@@ -180,9 +185,55 @@
     crumb(); cardMap();
   }
 
+  /* ---------- film mode: plays the campus room by room, like a video ---------- */
+  function RM() { return matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  var FILM = { on: false, steps: [], i: 0, t: null, left: 0, t0: 0, paused: false };
+  function filmSteps(b0) {
+    var out = [], bi = Math.max(0, B.indexOf(b0 || B[0]));
+    for (var k = 0; k < B.length; k++) { var b = B[(bi + k) % B.length]; out.push({ b: b, r: null, d: 6000 }); b.rooms.forEach(function (r, i) { out.push({ b: b, r: i, d: r.v ? 6000 : 5000 }); }); }
+    return out;
+  }
+  function filmUI() {
+    var s = FILM.steps[FILM.i], f = $(".tr-film"); if (!f || !s) return;
+    var mine = FILM.steps.filter(function (x) { return x.b === s.b; }), cur = mine.indexOf(s);
+    f.innerHTML = '<div class="tr-prog">' + mine.map(function (x, j) { return '<i class="' + (j < cur ? "done" : j === cur ? "cur" : "") + '"' + (j === cur ? ' style="--d:' + x.d + 'ms"' : "") + "></i>"; }).join("") + '</div>' +
+      '<span class="tr-flabel">' + icon("play") + h.digits(B.indexOf(s.b) + 1) + " / " + h.digits(B.length) + '</span>' +
+      '<button type="button" class="tr-fbtn" data-tr="fpause" aria-label="' + esc(L({ bn: "থামান / চালান", en: "Pause / play", ar: "إيقاف / تشغيل" })) + '">' + (FILM.paused ? icon("play") : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>') + "</button>" +
+      '<button type="button" class="tr-fbtn" data-tr="fstop" aria-label="' + esc(L({ bn: "ফিল্ম বন্ধ করুন", en: "Exit film", ar: "إنهاء الفيلم" })) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>';
+  }
+  function filmArm(ms) { clearTimeout(FILM.t); FILM.left = ms; FILM.t0 = Date.now(); FILM.t = setTimeout(function () { filmGo(FILM.i + 1); }, ms); }
+  function filmGo(i) {
+    var s = FILM.steps[i]; if (!s || !app()) { filmStop(); return; }
+    FILM.i = i; FILM.paused = false; app().classList.remove("paused");
+    if (s.r == null) { var fly = ST.b !== s.b; goBld(s.b.id, !fly); filmUI(); filmArm(s.d + (fly ? 1500 : 0)); }
+    else { if (ST.b !== s.b) goBld(s.b.id, true); goRoom(s.r); filmUI(); filmArm(s.d); }
+    var nx = FILM.steps[i + 1]; if (nx && nx.r != null && nx.b.rooms[nx.r].v) { var pv = document.createElement("link"); pv.rel = "prefetch"; pv.href = nx.b.rooms[nx.r].v; document.head.appendChild(pv); }
+  }
+  function filmStart() {
+    var a = app(); if (!a) return; FILM.on = true; FILM.paused = false; a.classList.add("film"); a.classList.remove("paused");
+    FILM.steps = filmSteps(ST.b);
+    if (!ST.b) { filmGo(0); return; }
+    FILM.i = ST.r == null ? 0 : ST.r + 1; filmUI(); filmArm(FILM.steps[FILM.i].d);
+    if (a.getBoundingClientRect().top < -40 || a.getBoundingClientRect().top > 80) a.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function filmPause() {
+    if (!FILM.on) return; var a = app(), v = $(".tr-view .tr-layer.on video");
+    if (!FILM.paused) { clearTimeout(FILM.t); FILM.left = Math.max(400, FILM.left - (Date.now() - FILM.t0)); FILM.paused = true; a.classList.add("paused"); if (v) v.pause(); }
+    else { FILM.paused = false; a.classList.remove("paused"); filmArm(FILM.left); if (v) { var p = v.play(); if (p && p.catch) p.catch(function () { }); } }
+    var b = $("[data-tr=fpause]"); if (b) b.innerHTML = FILM.paused ? icon("play") : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>';
+  }
+  function filmStop() { clearTimeout(FILM.t); FILM.on = false; FILM.paused = false; var a = app(); if (a) a.classList.remove("film", "paused"); var f = $(".tr-film"); if (f) f.innerHTML = ""; }
+
   document.addEventListener("click", function (e) {
     if (!app() || !e.target.closest) return;
-    var t = e.target.closest("[data-tr],[data-tr-b],[data-tr-r],[data-tr-i],[data-tr-g]"); if (!t) return;
+    var t = e.target.closest("[data-tr],[data-tr-b],[data-tr-r],[data-tr-i],[data-tr-g]");
+    if (FILM.on && !t && e.target.closest(".tr-view")) { filmPause(); return; }
+    if (!t) return;
+    var ft = t.dataset.tr;
+    if (ft === "film") { filmStart(); return; }
+    if (ft === "fpause") { filmPause(); return; }
+    if (ft === "fstop") { filmStop(); return; }
+    if (FILM.on) { if (t.dataset.give) { if (!FILM.paused) filmPause(); } else filmStop(); }
     if (t.dataset.trB) { if (!t.closest("#tourApp")) app().scrollIntoView({ behavior: "smooth", block: "start" }); goBld(t.dataset.trB); return; }
     if (t.dataset.trR != null && t.dataset.trR !== undefined) { goRoom(+t.dataset.trR); return; }
     if (t.dataset.trI != null) { var r = ST.b.rooms[ST.r]; ST.ri = +t.dataset.trI; showView('<img class="tr-photo kb" src="' + esc(I(r.img[ST.ri])) + '" alt="' + esc(L(r.n)) + '">', "room"); $$("[data-tr-i]").forEach(function (x) { x.setAttribute("aria-pressed", String(+x.dataset.trI === ST.ri)); }); return; }
@@ -193,7 +244,12 @@
     else if (a === "back") { if (ST.r != null) goBld(ST.b.id, true); else goHome(); }
   });
   document.addEventListener("keydown", function (e) {
-    if (!app() || !ST.b || $("#gsheet")) return;
+    if (!app() || $("#gsheet")) return;
+    if (FILM.on) {
+      if (e.key === " " && !/INPUT|TEXTAREA|SELECT|BUTTON/.test((document.activeElement || {}).tagName || "")) { e.preventDefault(); filmPause(); return; }
+      if (e.key === "Escape" || e.key === "ArrowRight" || e.key === "ArrowLeft") filmStop();
+    }
+    if (!ST.b) return;
     if (e.key === "Escape") { if (ST.r != null) goBld(ST.b.id, true); else goHome(); return; }
     if (ST.r != null && (e.key === "ArrowRight" || e.key === "ArrowLeft") && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "") && !$(".tr-room:focus")) {
       var n = ST.b.rooms.length, d = (e.key === "ArrowRight") !== (document.dir === "rtl") ? 1 : -1; goRoom((ST.r + d + n) % n);
@@ -204,12 +260,13 @@
   var SX = null;
   document.addEventListener("touchstart", function (e) { SX = app() && ST.r != null && e.target.closest && e.target.closest(".tr-view") && !e.target.closest(".tr-room") ? e.touches[0].clientX : null; }, { passive: true });
   document.addEventListener("touchend", function (e) {
-    if (SX == null || !ST.b) return; var dx = e.changedTouches[0].clientX - SX; SX = null; if (Math.abs(dx) < 50) return;
+    if (SX == null || !ST.b) return; if (FILM.on) filmStop(); var dx = e.changedTouches[0].clientX - SX; SX = null; if (Math.abs(dx) < 50) return;
     var n = ST.b.rooms.length, d = (dx < 0) !== (document.dir === "rtl") ? 1 : -1; goRoom((ST.r + d + n) % n);
   }, { passive: true });
 
   IBT.afterHooks.push(function (route) {
-    if (route !== "tour") { clearRoom(); SC = null; return; }
+    if (route !== "tour") { filmStop(); clearRoom(); SC = null; return; }
+    filmStop();
     ST = { b: null, r: null, ri: 0 }; mountMap();
   });
 
