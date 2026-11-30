@@ -177,7 +177,15 @@
         onFrame: function () {
           if (!SC || !SC.project) return;
           var st = app() && app().dataset.state;
-          pinEls.forEach(function (el, i) { var p = parts[i]; if (!p) return; var q = SC.project(p.x, B[i].floors * 0.42 + 0.8, p.z); el.style.transform = "translate(" + q.x.toFixed(1) + "px," + q.y.toFixed(1) + "px)"; el.classList.toggle("hid", !q.vis || st !== "map"); });
+          var P = [];
+          pinEls.forEach(function (el, i) { var p = parts[i]; if (!p) return; var hy = B[i].floors * 0.42 * 0.62, hw = (p.w || 4) / 2, hd = (p.d || 4) / 2, q = null;
+            // badge on the corner nearest the viewer, half-way up the facade, so the roof names stay readable
+            [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { var t = SC.project(p.x + c[0] * hw * 0.92, hy, p.z + c[1] * hd * 0.92); if (!q || t.y > q.y) q = t; });
+            P.push({ el: el, x: q.x, y: q.y, v: q.vis, i: i }); });
+          // keep the number badges from sitting on top of each other
+          P.sort(function (a, b) { return b.y - a.y; });
+          for (var k = 0; k < P.length; k++) for (var m = 0; m < k; m++) { var A = P[k], Q = P[m]; if (Math.abs(A.x - Q.x) < 30 && Math.abs(A.y - Q.y) < 30) A.y = Q.y - 30; }
+          P.forEach(function (o) { o.el.style.transform = "translate(" + o.x.toFixed(1) + "px," + o.y.toFixed(1) + "px)"; o.el.classList.toggle("hid", !o.v || st !== "map"); });
         } });
       if (!SC) { a.classList.add("no3d"); return; }
       h.scenes && h.scenes().push(SC);
@@ -264,13 +272,37 @@
     var n = ST.b.rooms.length, d = (dx < 0) !== (document.dir === "rtl") ? 1 : -1; goRoom((ST.r + d + n) % n);
   }, { passive: true });
 
+  /* ---------- home: a short film teaser for the virtual tour ---------- */
+  var HT = ["library", "classroom", "lounge", "hifz", "itlab", "dining"];
+  IBT.afterHooks.push(function (route) {
+    if (route !== "home" || $("#main .ht-sec")) return;
+    var after = $("#main .home-build"); if (!after) return;
+    var sec = document.createElement("section"); sec.className = "section tight ht-sec";
+    sec.innerHTML = '<div class="wrap"><div class="ht rv in"><div class="ht-media"><video muted playsinline preload="none" poster="' + esc(I("vid-" + HT[0])) + '" aria-hidden="true"></video><span class="ht-chip">' + icon("cube") + L({ bn: "ধারণাচিত্র · চূড়ান্ত নকশা নয়", en: "Concept · not the final design", ar: "تصور مبدئي · ليس التصميم النهائي" }) + '</span><span class="ht-room"></span></div>' +
+      '<div class="ht-txt"><div class="eyebrow">' + L({ bn: "ভার্চুয়াল ট্যুর · ৩ডি", en: "Virtual tour · 3D", ar: "جولة افتراضية · ثلاثية الأبعاد" }) + '</div><h2 class="h-section">' + L({ bn: "ভবিষ্যতের ক্যাম্পাস ঘুরে দেখুন", en: "Walk through the future campus", ar: "تجوّل في الحرم المستقبلي" }) + "</h2><p>" +
+      L({ bn: "মাসজিদ, একাডেমিক কমপ্লেক্সসহ ১৪টি ভবন ৩ডি মাস্টারপ্ল্যানে দেখুন, তারপর ভেতরে ঢুকে শ্রেণিকক্ষ, লাইব্রেরি, হিফয হালাকা ও অন্যান্য রুম ভিডিওর মতো ঘুরে দেখুন।", en: "See 14 buildings, including the masjid and the academic complex, on the 3D master plan, then step inside classrooms, the library, hifz halaqas and more, played like a film.", ar: "شاهد ١٤ مبنى، منها المسجد والمجمع الأكاديمي، على المخطط ثلاثي الأبعاد، ثم ادخل الفصول والمكتبة وحلقات التحفيظ وغيرها كأنك تشاهد فيلمًا." }) +
+      '</p><div class="ht-act"><a class="btn gold" href="#tour" data-film-go>' + icon("play") + L({ bn: "ভিডিওর মতো দেখুন", en: "Watch like a film", ar: "شاهد كفيلم" }) + '</a><a class="btn on-dark" href="#tour">' + icon("cube") + L({ bn: "৩ডি ম্যাপে ঘুরুন", en: "Explore the 3D map", ar: "استكشف الخريطة" }) + "</a></div></div></div></div>";
+    after.parentNode.insertBefore(sec, after.nextSibling);
+    var v = $("video", sec), lab = $(".ht-room", sec), k = 0;
+    function room(id) { var r = null; B.forEach(function (b) { b.rooms.forEach(function (x) { if (!r && x.v && x.v.indexOf("room-" + id + ".") > -1) r = x; }); }); return r; }
+    function play(i) { var r = room(HT[i]); if (!r) return; v.src = r.v; v.poster = I(r.vp); lab.textContent = L(r.n); var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); }
+    lab.textContent = (room(HT[0]) ? L(room(HT[0]).n) : "");
+    v.addEventListener("ended", function () { k = (k + 1) % HT.length; play(k); });
+    if (RM() || !("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { if (!v.src) play(k); else { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } } else if (v.src) v.pause(); }); }, { threshold: 0.35 });
+    io.observe(v);
+  });
+  document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("[data-film-go]"); if (a) try { sessionStorage.setItem("ibtFilm", "1"); } catch (x) { } });
+
   IBT.afterHooks.push(function (route) {
     if (route !== "tour") { filmStop(); clearRoom(); SC = null; return; }
     filmStop();
     ST = { b: null, r: null, ri: 0 }; mountMap();
+    var go = false; try { go = sessionStorage.getItem("ibtFilm") === "1"; sessionStorage.removeItem("ibtFilm"); } catch (x) { }
+    if (go) setTimeout(function () { if (app() && !FILM.on) filmStart(); }, 1600);
   });
 
-  // menu entry only: 3D content lives on #tour alone
+  // menu entry; the home page shows a short teaser, the full 3D lives on #tour
   (IBT.NAVG || []).forEach(function (g) { if (g[0] === "projects" && !g[2].some(function (c) { return c[0] === "tour"; })) g[2].splice(1, 0, ["tour", "nav_tour"]); });
 
 })();

@@ -245,8 +245,8 @@
       var tw = r.w * 0.9, td = r.masjid ? r.d * 0.2 : r.d * 0.86, cw = 768, ch = Math.max(140, Math.round(cw * td / tw));
       var cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; var cx = cv.getContext("2d");
       var fam = '"Hind Siliguri","Noto Sans Bengali","Naskh","Jakarta",sans-serif', words = String(r.name).split(/\s+/), lines = [], fs = 64;
-      function wrap(size) { cx.font = "700 " + size + "px " + fam; var ls = [], cur = ""; words.forEach(function (w) { var t = cur ? cur + " " + w : w; if (cx.measureText(t).width > cw * 0.92 && cur) { ls.push(cur); cur = w; } else cur = t; }); if (cur) ls.push(cur); return ls; }
-      for (fs = 120; fs > 18; fs -= 4) { lines = wrap(fs); var wide = Math.max.apply(null, lines.map(function (l) { return cx.measureText(l).width; })); if (wide <= cw * 0.92 && lines.length * fs * 1.18 <= ch * 0.9) break; }
+      function wrap(size) { cx.font = "700 " + size + "px " + fam; var ls = [], cur = ""; words.forEach(function (w) { var t = cur ? cur + " " + w : w; if (cx.measureText(t).width > cw * 0.8 && cur) { ls.push(cur); cur = w; } else cur = t; }); if (cur) ls.push(cur); return ls; }
+      for (fs = 120; fs > 18; fs -= 4) { lines = wrap(fs); var wide = Math.max.apply(null, lines.map(function (l) { return cx.measureText(l).width; })); if (wide <= cw * 0.8 && lines.length * fs * 1.18 <= ch * 0.72) break; }
       cx.font = "700 " + fs + "px " + fam; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillStyle = "#0B2B26";
       var y0 = ch / 2 - (lines.length - 1) * fs * 0.59;
       lines.forEach(function (l, i) { cx.fillText(l, cw / 2, y0 + i * fs * 1.18); });

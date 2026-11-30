@@ -8466,17 +8466,17 @@
   {
    "id": "taibah-publisher",
    "logo": "",
-   "url": "",
+   "url": "https://taibahpublishers.com",
    "mono": "ت",
    "name": {
-    "bn": "তাইবাহ পাবলিশার",
-    "en": "Taibah Publisher",
+    "bn": "তাইবাহ পাবলিশার্স",
+    "en": "Taibah Publishers",
     "ar": "دار طيبة للنشر"
    },
    "text": {
-    "bn": "ইসলামী গ্রন্থ ও শিক্ষা উপকরণ প্রকাশনা।",
-    "en": "Publishing Islamic books and learning materials.",
-    "ar": "نشر الكتب الإسلامية والمواد التعليمية."
+    "bn": "ইসলামী বই প্রকাশনা ও অনলাইন লাইব্রেরি: কুরআন, তাফসীর, হাদীস ও অন্যান্য ইসলামী গ্রন্থ।",
+    "en": "Islamic book publishing and an online library: Qur'an, tafsir, hadith and other Islamic titles.",
+    "ar": "نشر الكتب الإسلامية ومكتبة إلكترونية: القرآن والتفسير والحديث وغيرها."
    }
   }
  ],

@@ -695,6 +695,7 @@ exec(open("content_v14.py", encoding="utf-8").read())
 exec(open("content_v15.py", encoding="utf-8").read())
 exec(open("content_v16.py", encoding="utf-8").read())
 exec(open("content_v17.py", encoding="utf-8").read())
+exec(open("content_v18.py", encoding="utf-8").read())
 
 # serve WebP where a smaller WebP copy exists (originals stay in the repo)
 import os as _os
