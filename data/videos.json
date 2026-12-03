@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-02",
+"updated": "2026-12-03",
 "note": "approx = month estimated from YouTube's relative date; new videos are added automatically with exact dates.",
 "channels": [
 {
@@ -406,6 +406,15 @@
 }
 ],
 "videos": [
+{
+"id": "t_XGmn5ck5s",
+"title": "আমরা কেন নিজের ভুল দেখতে পাই না?",
+"channel": "ibt",
+"kind": "video",
+"date": "2026-12-03",
+"approx": "2026-12",
+"playlists": []
+},
 {
 "id": "-1SDs7C9mQc",
 "title": "ইন্টারনেট ব্যবহারের ঝুঁকি ও সচেতনতার জন্য করণীয়",
