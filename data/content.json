@@ -6357,7 +6357,7 @@
    {
     "id": "academic-2",
     "status": "proposed",
-    "image": "img/bld-academic-2.svg",
+    "image": "img/gen-academic-2.webp",
     "color": "#C9B37E",
     "name": {
      "bn": "একাডেমিক কমপ্লেক্স ২",
@@ -6403,12 +6403,12 @@
       "icon": "hostel"
      }
     ],
-    "illustrative": false
+    "illustrative": true
    },
    {
     "id": "academic-3",
     "status": "proposed",
-    "image": "img/bld-academic-3.svg",
+    "image": "img/gen-academic-3.webp",
     "color": "#9BB8C9",
     "name": {
      "bn": "একাডেমিক কমপ্লেক্স ৩",
@@ -6478,7 +6478,7 @@
       "icon": "hostel"
      }
     ],
-    "illustrative": false
+    "illustrative": true
    },
    {
     "id": "taibah-tower",
