@@ -43,6 +43,27 @@
     }
     var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; if (!night) t.encoding = THREE.sRGBEncoding; return t;
   }
+  /* campus facade atlas (tour map): red brick storey with white slab band, white-framed pointed-arch windows */
+  function brickTex(THREE) {
+    var c = document.createElement("canvas"); c.width = 512; c.height = 256; var g = c.getContext("2d");
+    g.fillStyle = "#e4e2dc"; g.fillRect(0, 0, 512, 72);
+    for (var k = 0; k < 160; k++) { g.fillStyle = "rgba(0,0,0," + (Math.random() * 0.05) + ")"; g.fillRect(Math.random() * 512, Math.random() * 70, 3, 3); }
+    var top = 72, hh = 184;
+    g.fillStyle = "#b65a3c"; g.fillRect(0, top, 512, hh);
+    for (var row = 0; row < 23; row++) { var yy = top + row * 8; g.fillStyle = "rgba(90,30,15,.16)"; g.fillRect(0, yy, 512, 1); for (var bx = (row % 2) * 12; bx < 512; bx += 24) { g.fillRect(bx, yy, 1, 8); } g.fillStyle = "rgba(255,210,180," + (0.04 + (row % 3) * 0.02) + ")"; g.fillRect(0, yy + 2, 512, 3); }
+    g.fillStyle = "#f2efe8"; g.fillRect(0, top + hh - 18, 512, 18); g.fillRect(0, top, 512, 5);
+    for (var b = 0; b < 4; b++) {
+      var x = b * 128 + 18, y = top + 30, w = 92, h = 112;
+      g.fillStyle = "#f4f1ea"; g.beginPath(); g.moveTo(x - 8, y + h + 4); g.lineTo(x - 8, y + 26); g.quadraticCurveTo(x - 8, y - 14, x + w / 2, y - 22); g.quadraticCurveTo(x + w + 8, y - 14, x + w + 8, y + 26); g.lineTo(x + w + 8, y + h + 4); g.closePath(); g.fill();
+      var gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, "#6f8f96"); gr.addColorStop(0.55, "#33515a"); gr.addColorStop(1, "#223a40");
+      g.fillStyle = gr; g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + 26); g.quadraticCurveTo(x, y - 4, x + w / 2, y - 10); g.quadraticCurveTo(x + w, y - 4, x + w, y + 26); g.lineTo(x + w, y + h); g.closePath(); g.fill();
+      g.strokeStyle = "rgba(244,241,234,.55)"; g.lineWidth = 2;
+      for (var jx = x + 8; jx < x + w; jx += 14) { g.beginPath(); g.moveTo(jx, y + 30); g.lineTo(jx, y + h); g.stroke(); }
+      g.fillStyle = "#f4f1ea"; g.fillRect(x, y + h * 0.42, w, 4); g.fillRect(x + w / 2 - 2, y, 4, h);
+      g.fillStyle = "rgba(255,255,255,.16)"; g.beginPath(); g.moveTo(x, y + h * 0.6); g.lineTo(x + w * 0.5, y + 10); g.lineTo(x + w * 0.66, y + 10); g.lineTo(x, y + h * 0.86); g.fill();
+    }
+    var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8; t.encoding = THREE.sRGBEncoding; return t;
+  }
   /* boxes merged into one geometry; sides map one storey of the atlas, tops map the roof band */
   function Boxes() { this.p = []; this.n = []; this.u = []; this.i = []; }
   Boxes.prototype.add = function (x, y, z, w, h, d, bay) {
@@ -84,6 +105,8 @@
     function G(g) { geos.push(g); return g; }
     function add(mesh, cast) { mesh.castShadow = !!cast && !low; mesh.receiveShadow = true; root.add(mesh); return mesh; }
     var dayTex = facadeTex(THREE, false), nightTex = facadeTex(THREE, true); texs.push(dayTex, nightTex);
+    var TOUR = !!opts.tour, campusTex = TOUR ? brickTex(THREE) : null; if (campusTex) texs.push(campusTex);
+    if (TOUR) { scene.fog = new THREE.Fog(theme === "dark" ? 0x0b1d1a : 0xe3ece2, 120, 420); sun.position.set(-38, 48, 52); sun.intensity = pal.sunI * 1.12; hemi.intensity = pal.hemiI * 1.05; }
 
     // terrain, roads and trees
     var grassMat = M(pal.grass), lawnMat = M(pal.lawn), soilMat = M(pal.soil, { roughness: 1 }), roadMat = M(pal.road, { roughness: 0.95 }), walkMat = M(pal.walk), markMat = M(0xf3f1e6, { roughness: 0.6 });
@@ -100,9 +123,9 @@
     for (var dz = -33; dz <= 33; dz += 3.2) { var dv = new THREE.Mesh(dashV, markMat); dv.position.set(22.35, 0.05, dz); root.add(dv); }
     var trunkMat = M(pal.trunk), leafMats = pal.tree.map(function (c) { return M(c, { roughness: 0.95, flatShading: true }); });
     var trunkG = G(new THREE.CylinderGeometry(0.09, 0.13, 0.9, 6)), leafG = G(new THREE.IcosahedronGeometry(0.75, 0));
-    function tree(x, z, s) {
-      s = s || 1; var t0 = new THREE.Mesh(trunkG, trunkMat); t0.position.set(x, 0.45 * s, z); t0.scale.setScalar(s); add(t0, true);
-      for (var q = 0; q < 3; q++) { var lf = new THREE.Mesh(leafG, leafMats[(((q + Math.round(x)) % 3) + 3) % 3]); var r = (0.75 + q * 0.12) * s; lf.scale.set(r, r * 0.95, r); lf.position.set(x + (q - 1) * 0.28 * s, (1.15 + q * 0.32) * s, z + ((q % 2) - 0.5) * 0.3 * s); lf.rotation.y = q; add(lf, true); }
+    function tree(x, z, s, y0) {
+      s = s || 1; y0 = y0 || 0; var t0 = new THREE.Mesh(trunkG, trunkMat); t0.position.set(x, y0 + 0.45 * s, z); t0.scale.setScalar(s); add(t0, true);
+      for (var q = 0; q < 3; q++) { var lf = new THREE.Mesh(leafG, leafMats[(((q + Math.round(x)) % 3) + 3) % 3]); var r = (0.75 + q * 0.12) * s; lf.scale.set(r, r * 0.95, r); lf.position.set(x + (q - 1) * 0.28 * s, y0 + (1.15 + q * 0.32) * s, z + ((q % 2) - 0.5) * 0.3 * s); lf.rotation.y = q; add(lf, true); }
     }
     for (var t = -70; t <= 70; t += 4.6) { if (Math.abs(t - 22.35) < 3) continue; tree(t, -9.7, 0.95 + ((t * 7) % 3) * 0.06); tree(t + 2.3, -15.3, 0.9 + ((t * 5) % 4) * 0.05); }
 
@@ -110,7 +133,7 @@
     var bank = add(new THREE.Mesh(G(new THREE.PlaneGeometry(420, 2.4)), M(theme === "dark" ? 0x4a4234 : 0xd8c9a3, { roughness: 1 }))); bank.rotation.x = -Math.PI / 2; bank.position.set(0, 0.006, 34.6);
     var water = add(new THREE.Mesh(G(new THREE.PlaneGeometry(420, 40)), M(theme === "dark" ? 0x1f3f4a : 0x7fa9b8, { roughness: 0.25, metalness: 0.15 }))); water.rotation.x = -Math.PI / 2; water.position.set(0, 0.008, 55.8);
     // neighbourhood (context) as plastered blocks, one draw call
-    var ctxMat = M(pal.ctxTint, { map: dayTex, emissiveMap: nightTex, emissive: lin(0xffffff), emissiveIntensity: pal.night * 0.55, roughness: 0.92 });
+    var ctxMat = M(TOUR && theme !== "dark" ? 0xf1efea : pal.ctxTint, { map: dayTex, emissiveMap: nightTex, emissive: lin(0xffffff), emissiveIntensity: pal.night * 0.55, roughness: 0.92 });
     var cb = new Boxes(), pads = new Boxes();
     (opts.context || []).forEach(function (c) {
       var fl = (c[4] || 3) > 3 ? 2 : 1, w = c[2] * 0.62, d = c[3] * 0.62;
@@ -127,6 +150,9 @@
     var concrete = M(pal.concrete, { roughness: 0.95 }), ghost = M(pal.ghost, { transparent: true, opacity: pal.ghostOp, roughness: 0.15, metalness: 0.1, depthWrite: false }), ghostEdge = L(pal.ghostEdge, pal.ghostEdgeOp);
     var domeMat = M(pal.dome, { roughness: 0.35, metalness: 0.25 }), rebar = L(0x5a4a3a, 0.9), craneMat = M(0xd9a441, { roughness: 0.6, metalness: 0.3 });
     var facadeMat = M(pal.plaster, { map: dayTex, emissiveMap: nightTex, emissive: lin(0xffffff), emissiveIntensity: pal.night * 0.7, roughness: 0.85 });
+    var campusMat = TOUR ? M(theme === "dark" ? 0x9a8f88 : 0xffffff, { map: campusTex, emissiveMap: nightTex, emissive: lin(0xffffff), emissiveIntensity: pal.night * 0.7, roughness: 0.8 }) : facadeMat;
+    var frameMat = M(theme === "dark" ? 0xb9c4bd : 0xf6f3ec, { roughness: 0.6 }), roofGreen = M(theme === "dark" ? 0x2f5a3e : 0x7fae5f, { roughness: 1 });
+    var partEdge = {};
     function gm(id) { if (!groupMats[id]) groupMats[id] = { edge: L(pal.sel, 0) }; return groupMats[id]; }
     function outline(grp, gid, w, h, d, x, z) { var e = new THREE.LineSegments(G(new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.25, h + 0.1, d + 0.25))), gm(gid).edge); e.position.set(x, h / 2, z); grp.add(e); }
     function pick(m, gid) { m.userData.gid = gid; pickables.push(m); return m; }
@@ -166,7 +192,7 @@
           for (var ci = 0; ci < 32; ci++) { var a1 = ci / 32 * Math.PI * 2, a2 = (ci + 1) / 32 * Math.PI * 2, cr = Math.min(pw, pd) * 0.13; seg(Math.cos(a1) * cr, Math.sin(a1) * cr, Math.cos(a2) * cr, Math.sin(a2) * cr); }
           grp.add(new THREE.LineSegments(G(new THREE.BufferGeometry().setFromPoints(pts)), wl));
           [-1, 1].forEach(function (sg) { var gl = new THREE.Mesh(G(new THREE.BoxGeometry(pw * 0.14, 0.5, 0.08)), M(0xffffff, { roughness: 0.5 })); gl.position.set(fx, 0.3, fz + sg * (pd / 2 + 0.05)); gl.castShadow = !low; grp.add(gl); });
-          roofs.push({ grp: grp, x: fx, z: fz, w: fw * 0.6, d: fd2 * 0.22, y: 0.11, name: p.name || "" });
+          roofs.push({ grp: grp, x: fx, z: fz, w: fw * 0.6, d: fd2 * 0.22, y: 0.11, name: p.name || "", ground: true });
           return;
         }
         if (p.floors && p.floors.length && opts.vision) {
@@ -215,10 +241,22 @@
           // proposed: finished facade, as an architect's model
           var n = p.ghostFloors || 5, bx = new Boxes();
           for (var k = 0; k < n; k++) { var inset = p.kind === "tower" && k > n * 0.6 ? 0.5 : 0; bx.add(p.x, y, p.z, p.w - inset, FH, p.d - inset, 1.15); y += FH; }
-          var bm = new THREE.Mesh(G(bx.geo(THREE)), facadeMat); bm.castShadow = !low; bm.receiveShadow = true; grp.add(pick(bm, gp.id));
-          var rf = new THREE.Mesh(G(new THREE.BoxGeometry(p.w - (p.kind === "tower" ? 0.5 : 0) + 0.1, 0.12, p.d - (p.kind === "tower" ? 0.5 : 0) + 0.1)), concrete); rf.position.set(p.x, y + 0.06, p.z); grp.add(rf);
+          var bm = new THREE.Mesh(G(bx.geo(THREE)), campusMat); bm.castShadow = !low; bm.receiveShadow = true; grp.add(pick(bm, gp.id));
+          var tw0 = p.w - (p.kind === "tower" ? 0.5 : 0), td0 = p.d - (p.kind === "tower" ? 0.5 : 0);
+          var rf = new THREE.Mesh(G(new THREE.BoxGeometry(tw0 + 0.1, 0.12, td0 + 0.1)), TOUR ? frameMat : concrete); rf.position.set(p.x, y + 0.06, p.z); grp.add(rf);
+          if (TOUR) {
+            // white corner piers, a ground-floor plinth and a roof garden, as in the concept renders
+            var pierG = G(new THREE.BoxGeometry(0.22, y, 0.22));
+            [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { var pr2 = new THREE.Mesh(pierG, frameMat); pr2.position.set(p.x + c[0] * (p.w / 2 - 0.05), y / 2, p.z + c[1] * (p.d / 2 - 0.05)); pr2.castShadow = !low; grp.add(pr2); });
+            var pl = new THREE.Mesh(G(new THREE.BoxGeometry(p.w + 0.18, 0.5, p.d + 0.18)), frameMat); pl.position.set(p.x, 0.25, p.z); pl.castShadow = !low; pl.receiveShadow = true; grp.add(pl);
+            var par2 = new THREE.Mesh(G(new THREE.BoxGeometry(tw0 + 0.16, 0.34, td0 + 0.16)), frameMat); par2.position.set(p.x, y + 0.17, p.z); grp.add(par2);
+            var gd = new THREE.Mesh(G(new THREE.BoxGeometry(tw0 - 0.5, 0.36, td0 - 0.5)), roofGreen); gd.position.set(p.x, y + 0.2, p.z); grp.add(gd);
+            [[-0.3, -0.25], [0.28, 0.2], [0.05, -0.05]].forEach(function (o, k2) { tree(p.x + o[0] * tw0, p.z + o[1] * td0, 0.42 + k2 * 0.05, y + 0.38); });
+            y += 0.34;
+          }
         }
         outline(grp, gp.id, p.w, y, p.d, p.x, p.z);
+        if (TOUR && p.key) { var pe = L(0xe7c27a, 0); var eo = new THREE.LineSegments(G(new THREE.EdgesGeometry(new THREE.BoxGeometry(p.w + 0.5, y + 0.2, p.d + 0.5))), pe); eo.position.set(p.x, y / 2, p.z); grp.add(eo); partEdge[p.key] = pe; }
         roofs.push({ grp: grp, x: p.x, z: p.z, w: p.w - (p.kind === "tower" ? 0.5 : 0), d: p.d - (p.kind === "tower" ? 0.5 : 0), y: y + (p.floors && p.floors.length ? 0.02 : 0.13), name: p.name || gp.label || "", masjid: p.kind === "masjid" && !opts.vision });
         if (p.kind === "masjid" && !opts.vision) {
           var r = Math.min(p.w, p.d) * 0.26, finished = (p.floors || []).every(function (s) { return s === "done"; });
@@ -241,7 +279,7 @@
 
     // names painted on the roofs (always visible), as on the marked-up master plan
     function roofText(r) {
-      if (!r.name) return;
+      if (!r.name || (TOUR && !r.ground)) return;
       var tw = r.w * 0.9, td = r.masjid ? r.d * 0.2 : r.d * 0.86, cw = 768, ch = Math.max(140, Math.round(cw * td / tw));
       var cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; var cx = cv.getContext("2d");
       var fam = '"Hind Siliguri","Noto Sans Bengali","Naskh","Jakarta",sans-serif', words = String(r.name).split(/\s+/), lines = [], fs = 64;
@@ -261,21 +299,25 @@
     [[-26, -12], [-13, -12], [-27, 12.5 - 4], [-4, -12], [8, -11], [-31, 0]].forEach(function (q) { tree(q[0], -q[1], 1.1); });
 
     // frame the IBT buildings (not the whole neighbourhood)
-    var bb = new THREE.Box3(), pad = 7; (opts.groups || []).forEach(function (gp) { gp.parts.forEach(function (p) { if (!(p.floors && p.floors.length)) return; bb.expandByPoint(new THREE.Vector3(p.x - p.w / 2 - pad, 0, p.z - p.d / 2 - pad)); bb.expandByPoint(new THREE.Vector3(p.x + p.w / 2 + pad, 10, p.z + p.d / 2 + pad)); }); });
+    var bb = new THREE.Box3(), pad = opts.tour ? 2.5 : 7; (opts.groups || []).forEach(function (gp) { gp.parts.forEach(function (p) { if (!(p.floors && p.floors.length) && !(TOUR && p.kind !== "ground")) return; bb.expandByPoint(new THREE.Vector3(p.x - p.w / 2 - pad, 0, p.z - p.d / 2 - pad)); bb.expandByPoint(new THREE.Vector3(p.x + p.w / 2 + pad, 10, p.z + p.d / 2 + pad)); }); });
     if (bb.isEmpty()) bb.set(new THREE.Vector3(-40, 0, -10), new THREE.Vector3(40, 10, 20));
     var target = new THREE.Vector3((bb.min.x + bb.max.x) / 2, 3, (bb.min.z + bb.max.z) / 2);
     var corners = []; [bb.min.x, bb.max.x].forEach(function (x) { [bb.min.y, bb.max.y].forEach(function (y) { [bb.min.z, bb.max.z].forEach(function (z) { corners.push(new THREE.Vector3(x, y, z)); }); }); });
-    var baseAz = opts.az != null ? opts.az : 0.55, az = baseAz, el = 0.52, dist = 120, rotT = 0, minD = 30, maxD = 200, autoRot = !reduced && !opts.snapshot, lastInteract = 0;
-    function placeCam() { camera.position.set(target.x + dist * Math.cos(el) * Math.sin(az), target.y + dist * Math.sin(el), target.z + dist * Math.cos(el) * Math.cos(az)); camera.lookAt(target); }
+    var baseAz = opts.az != null ? opts.az : 0.55, az = baseAz, el = opts.el || 0.52, dist = 120, rotT = 0, minD = 30, maxD = 200, autoRot = !reduced && !opts.snapshot, lastInteract = 0;
+    function placeCam() { camera.position.set(target.x + dist * Math.cos(el) * Math.sin(az), target.y + dist * Math.sin(el), target.z + dist * Math.cos(el) * Math.cos(az)); camera.lookAt(target); if (scene.fog) { scene.fog.near = dist * 1.0; scene.fog.far = dist * 3.4; } }
     var fitW = opts.fitWidth || 104, fitH = opts.fitHeight || 36, fitted = false;
     function resize() {
       var w = canvas.clientWidth || canvas.parentNode.clientWidth, h = canvas.clientHeight || canvas.parentNode.clientHeight; if (!w || !h) return;
       renderer.setSize(w, h, false); camera.aspect = w / h;
       camera.updateProjectionMatrix();
       var keep = dist, lo = 10, hi = 400, pv = new THREE.Vector3();
+      // keep the campus clear of panels laid over the canvas (opts.safe: px reserved on the right / bottom)
+      var sf = opts.safe ? opts.safe(w, h) || {} : {}, sr = Math.min(w * 0.5, sf.r || 0), sb = Math.min(h * 0.5, sf.b || 0);
+      if (sr || sb) camera.setViewOffset(w, h, sr / 2, sb / 2, w, h); else if (camera.view) camera.clearViewOffset();
+      var xc = -sr / w, yc = sb / h, kx = (w - sr) / w, ky = (h - sb) / h;
       for (var it = 0; it < 22; it++) {
         var mid = (lo + hi) / 2, ok = true; dist = mid; placeCam(); camera.updateMatrixWorld();
-        for (var c = 0; c < corners.length; c++) { pv.copy(corners[c]).project(camera); if (Math.abs(pv.x) > 0.9 || pv.y > 0.72 || pv.y < -0.8) { ok = false; break; } }
+        for (var c = 0; c < corners.length; c++) { pv.copy(corners[c]).project(camera); if (Math.abs(pv.x - xc) > 0.95 * kx || pv.y - yc > (TOUR ? 0.52 : 0.7) * ky || pv.y - yc < -0.9 * ky) { ok = false; break; } }
         if (ok) hi = mid; else lo = mid;
       }
       var fitD = hi; dist = keep;
@@ -385,6 +427,7 @@
         hemi.color.copy(lin(pal.hemiSky)); hemi.groundColor.copy(lin(pal.hemiGround)); hemi.intensity = pal.hemiI; sun.color.copy(lin(pal.sun)); sun.intensity = pal.sunI; renderer.toneMappingExposure = pal.exposure; select(selected, false);
       },
       setSelected: function (id) { select(id, false); },
+      hl: function (key) { Object.keys(partEdge).forEach(function (k) { partEdge[k].opacity = k === key ? 1 : 0; }); },
       zoom: zoomBy,
       // fly the camera to a point (x, z) at a distance; o.home returns to the opening view
       flyTo: function (o, ms, cb) {

@@ -168,24 +168,64 @@
   function mountMap() {
     var a = app(); if (!a || !window.IBT3D) return;
     var cv = $(".tr-map", a), pins = $(".tr-pins", a);
-    var groups = ((C().masterplan || {}).groups || []).map(function (g) { return { id: g.id, label: "", parts: g.parts.map(function (p) { var q = { x: p.x, z: p.z, w: p.w, d: p.d, kind: p.kind, ghostFloors: p.ghostFloors, name: L(p.name) }; if (p.status === "mosque") { q.kind = "masjid"; q.floors = [1, 2, 3, 4, 5, 6].map(function () { return "done"; }); } if (p.status === "academic") q.floors = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function () { return "done"; }); return q; }) }; });
+    var groups = ((C().masterplan || {}).groups || []).map(function (g) { return { id: g.id, label: "", parts: g.parts.map(function (p) { var q = { x: p.x, z: p.z, w: p.w, d: p.d, kind: p.kind, ghostFloors: p.ghostFloors, name: L(p.name), key: p.key || (p.name && p.name.en) }; if (p.status === "mosque") { q.kind = "masjid"; q.floors = [1, 2, 3, 4, 5, 6].map(function () { return "done"; }); } if (p.status === "academic") q.floors = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function () { return "done"; }); return q; }) }; });
     pins.innerHTML = B.map(function (b, i) { return '<button type="button" class="tr-pin" data-tr-b="' + b.id + '"><i>' + (i + 1) + "</i><span>" + esc(nameOf(b)) + "</span></button>"; }).join("");
-    var pinEls = $$(".tr-pin", pins), parts = B.map(partOf);
+    var pinEls = $$(".tr-pin", pins), parts = B.map(partOf), hov = -1, sizes = null;
+    function keyOf(p) { return p ? (p.key || (p.name && p.name.en)) : null; }
+    pinEls.forEach(function (el, i) {
+      el.addEventListener("mouseenter", function () { hov = i; });
+      el.addEventListener("mouseleave", function () { if (hov === i) hov = -1; });
+      el.addEventListener("focus", function () { hov = i; });
+      el.addEventListener("blur", function () { if (hov === i) hov = -1; });
+    });
+    function measure() {
+      sizes = pinEls.map(function (el) { el.classList.remove("cmp"); var fw = el.offsetWidth, hh = el.offsetHeight; el.classList.add("cmp"); var cw = el.offsetWidth; el.classList.remove("cmp"); return { fw: fw, cw: cw, h: hh }; });
+    }
+    var safeFn = null;
+    function hit(r, list) { for (var k = 0; k < list.length; k++) { var o = list[k]; if (r.x < o.x + o.w + 4 && r.x + r.w + 4 > o.x && r.y < o.y + o.h + 4 && r.y + r.h + 4 > o.y) return true; } return false; }
     window.IBT3D.load().then(function () {
       if (!app()) return;
-      SC = window.IBT3D.mount(cv, { vision: true, groups: groups, context: (C().masterplan || {}).context, theme: h.state && h.state.theme, noAutoRot: false, az: 0.55,
+      SC = window.IBT3D.mount(cv, { vision: true, tour: true, groups: groups, context: (C().masterplan || {}).context, theme: h.state && h.state.theme, noAutoRot: false, az: 0.78, el: 0.44,
+        safe: safeFn = function () {
+          var cr = cv.getBoundingClientRect(), out = { r: 0, b: 0 }, cd = $(".tr-card", a), it = $(".tr-intro", a);
+          if (cd) { var q = cd.getBoundingClientRect(); if (q.height && q.top < cr.bottom - 40 && q.left > cr.left + cr.width * 0.4) out.r = cr.right - q.left + 10; }
+          if (it) { var q2 = it.getBoundingClientRect(); if (q2.height && q2.top > cr.top + cr.height * 0.5 && q2.top < cr.bottom) out.b = (cr.bottom - q2.top) * 0.55; }
+          return out;
+        },
         onFrame: function () {
           if (!SC || !SC.project) return;
           var st = app() && app().dataset.state;
-          var P = [];
-          pinEls.forEach(function (el, i) { var p = parts[i]; if (!p) return; var hy = B[i].floors * 0.42 * 0.62, hw = (p.w || 4) / 2, hd = (p.d || 4) / 2, q = null;
-            // badge on the corner nearest the viewer, half-way up the facade, so the roof names stay readable
-            [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { var t = SC.project(p.x + c[0] * hw * 0.92, hy, p.z + c[1] * hd * 0.92); if (!q || t.y > q.y) q = t; });
-            P.push({ el: el, x: q.x, y: q.y, v: q.vis, i: i }); });
-          // keep the number badges from sitting on top of each other
-          P.sort(function (a, b) { return b.y - a.y; });
-          for (var k = 0; k < P.length; k++) for (var m = 0; m < k; m++) { var A = P[k], Q = P[m]; if (Math.abs(A.x - Q.x) < 30 && Math.abs(A.y - Q.y) < 30) A.y = Q.y - 30; }
-          P.forEach(function (o) { o.el.style.transform = "translate(" + o.x.toFixed(1) + "px," + o.y.toFixed(1) + "px)"; o.el.classList.toggle("hid", !o.v || st !== "map"); });
+          if (!sizes || sizes.some(function (z) { return !z.fw; }) || !mountMap._ms || performance.now() - mountMap._ms > 3000) { measure(); mountMap._ms = performance.now(); }
+          var small = cv.clientWidth < 700, P = [], sfe = (mountMap._sf && performance.now() - mountMap._sft < 500) ? mountMap._sf : (mountMap._sft = performance.now(), mountMap._sf = safeFn ? safeFn() : { r: 0 }), maxX = cv.clientWidth - (sfe.r || 0) - 4, minY = 50;
+          pinEls.forEach(function (el, i) {
+            var p = parts[i]; if (!p) return;
+            var hy = ((p.status ? B[i].floors : p.ghostFloors) || B[i].floors || 10) * 0.85 * (p.status === "mosque" ? 1.15 : 1) + 0.9, a = SC.project(p.x, hy, p.z);
+            P.push({ el: el, ax: a.x, ay: a.y, v: a.vis, i: i });
+          });
+          // labels for the buildings nearest the viewer are placed first; the rest step up or fold to a number
+          P.sort(function (a, b) { return b.ay - a.ay; });
+          var placed = [];
+          P.forEach(function (o) {
+            var z = sizes[o.i], open = o.i === hov, cmp = small && !open, w = cmp ? z.cw : z.fw, hh = z.h, r = null;
+            var steps = small ? 4 : 6, fold = false, ks = [];
+            // slots: straight up first, then up-left / up-right, a little higher each time
+            if (o.el._k != null) ks.push(o.el._k);
+            for (var k0 = 0; k0 < steps; k0++) [0, -1, 1, -2, 2].forEach(function (sx) { var id = k0 * 5 + sx + 2; if (ks.indexOf(id) < 0) ks.push(id); });
+            function slot(id) { var k = Math.floor(id / 5), sx = (id % 5) - 2, yy = Math.max(minY, o.ay - 18 - hh - k * (hh + 6)); return { x: Math.max(4, Math.min(maxX - w, o.ax - w / 2 + sx * (w * 0.55 + 8))), y: yy, w: w, h: hh, k: id }; }
+            for (var pass = 0; pass < 2 && !r; pass++) {
+              for (var q = 0; q < ks.length; q++) { var c = slot(ks[q]); if (open || !hit(c, placed)) { r = c; break; } }
+              if (!r && !cmp) { cmp = true; w = z.cw; } else if (!r) break;
+            }
+            if (!r) { cmp = true; w = z.cw; r = { x: o.ax - w / 2, y: o.ay - hh / 2, w: w, h: hh, k: null }; fold = true; } else placed.push(r);
+            o.el._k = r.k; o.el.classList.toggle("fold", fold);
+            o.el.classList.toggle("cmp", cmp); o.el.classList.toggle("on", open);
+            o.el.style.transform = "translate(" + r.x.toFixed(1) + "px," + r.y.toFixed(1) + "px)";
+            o.el.style.setProperty("--lead", Math.max(6, o.ay - (r.y + hh)).toFixed(1) + "px");
+            o.el.style.setProperty("--lx", (o.ax - r.x).toFixed(1) + "px");
+            o.el.style.zIndex = open ? 5 : 1;
+            o.el.classList.toggle("hid", !o.v || st !== "map");
+          });
+          if (SC.hl) { var k2 = hov > -1 ? keyOf(parts[hov]) : (st !== "map" && ST.b ? keyOf(partOf(ST.b)) : null); if (k2 !== SC._hl) { SC._hl = k2; SC.hl(k2); } }
         } });
       if (!SC) { a.classList.add("no3d"); return; }
       h.scenes && h.scenes().push(SC);

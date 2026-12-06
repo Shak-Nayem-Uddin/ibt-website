@@ -2602,3 +2602,24 @@ html:not(.sf-auto) .sf-play{background:#e7c27a;color:#1d1503}
 @media (max-width:820px){.sf-ctl{top:66px;bottom:auto}.sf-tag{top:112px}}
 .sf-ctl,.sf-tag{top:calc(var(--hdr,64px) + var(--ann,0px) + 12px)}
 @media (max-width:820px){.sf-tag{top:calc(var(--hdr,64px) + var(--ann,0px) + 58px)}}
+
+/* ===== v29 · tour map: campus-look buildings with smart floating name chips ===== */
+.tour .tr-map{background:linear-gradient(180deg,#dfeaf0 0%,#e3ece2 46%,#e3ece2 100%)}
+html[data-theme=dark] .tour .tr-map,.dark .tour .tr-map{background:linear-gradient(180deg,#0a1a1d 0%,#0b1d1a 50%)}
+.tr-pin{margin:0;padding:5px 12px 5px 5px;gap:8px;background:rgba(255,255,255,.94);color:#0B2B26;font-weight:700;font-size:.8rem;line-height:1.15;border:1px solid rgba(11,43,38,.12);box-shadow:0 10px 24px -10px rgba(5,31,32,.45);backdrop-filter:blur(6px);transition:background .2s,color .2s,opacity .25s;white-space:nowrap}
+.tr-pin i{width:24px;height:24px;background:#235347;color:#fff;font-size:.76rem;flex:none}
+.tr-pin span{max-width:none;overflow:visible;transition:none}
+.tr-pin:not(:hover):not(:focus-visible){padding-inline-end:12px;gap:8px}
+.tr-pin.cmp{padding:4px;gap:0}.tr-pin.cmp span{display:none}
+.tr-pin::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:var(--lead,10px);margin-left:-1px;background:linear-gradient(rgba(11,43,38,.55),rgba(11,43,38,0));pointer-events:none}
+.tr-pin::before{content:"";position:absolute;left:50%;top:calc(100% + var(--lead,10px) - 3px);width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#e7c27a;box-shadow:0 0 0 3px rgba(231,194,122,.3);pointer-events:none}
+.tr-pin:hover,.tr-pin.on,.tr-pin:focus-visible{background:#0B2B26;color:#fff;border-color:#0B2B26}
+.tr-pin:hover i,.tr-pin.on i{background:#e7c27a;color:#1d1503}
+.tr-pin[data-tr-b=masjid] i,.tr-pin[data-tr-b=academic] i{background:#b65a3c}
+html[data-theme=dark] .tr-pin{background:rgba(11,43,38,.9);color:#fff;border-color:rgba(255,255,255,.14)}
+.tr-pin.fold{opacity:0;pointer-events:none}
+.tr-pin::after{left:var(--lx,50%)}.tr-pin::before{left:var(--lx,50%)}
+.tr-pin.fold{opacity:.0}
+.tr-pin.fold{opacity:.88}.tr-pin.fold::after,.tr-pin.fold::before{display:none}
+.tr-pin.cmp,.tr-pin.cmp:not(:hover):not(:focus-visible){padding:4px;gap:0}
+.tr-pin{font-size:.76rem;padding-block:4px}.tr-pin i{width:22px;height:22px;font-size:.72rem}
