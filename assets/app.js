@@ -170,13 +170,21 @@
       '<a class="btn primary sm donate-hd" href="#donate">' + icon("heart") + '<span class="dl">' + U("donate") + '</span></a><button class="icon-btn menu-btn" id="menuBtn" aria-label="' + Uraw("menu") + '">' + icon("menu") + "</button></div>" +
       "</div></div></header>";
     document.documentElement.classList.toggle("has-ann", !!ann);
-    $("#drawer .panel").innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="brand"><span class="mark"></span><span class="bt"><b>' + T(S.siteName) + '</b></span></span><button class="icon-btn" data-act="close-drawer" aria-label="' + Uraw("close") + '">' + icon("x") + "</button></div>" + langSwitch() +
-      '<a class="nl" href="#home">' + U("nav_home") + ARROW + "</a>" + NAVG.map(function (g) {
-        if (!g[2]) return '<a class="nl" href="#' + g[0] + '">' + U(g[1]) + ARROW + "</a>";
-        return '<details class="dg"><summary class="nl">' + U(g[1]) + '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary><div class="dg-in">' + navItems(g).map(function (c) { return '<a href="' + esc(c[0]) + '"' + (c[3] ? ' target="_blank" rel="noopener"' : "") + ">" + c[1] + "</a>"; }).join("") + "</div></details>";
-      }).join("") + '<a class="nl" href="#funds">' + U("nav_funds") + ARROW + "</a>" +
-      (cloud.canEdit ? '<a class="nl" href="#admin">' + U("admin") + icon("gear") + "</a>" : "") +
-      '<a class="btn primary" style="justify-content:center;margin-top:10px" href="#donate">' + icon("heart") + U("donate") + "</a>";
+    function L3(bn, en, ar) { return ({ bn: bn, en: en, ar: ar })[state.lang] || bn; }
+    var GI = { about: "info", activities: "education", projects: "masjid", institutions: "school", resources: "book", transparency: "doc", contact: "phone" };
+    var QK = [["prayer", "clock", "nav_prayer"], ["quran", "quran", "nav_quran"], ["ask", "chat", "nav_ask"], ["tour", "cube", "nav_tour"], ["register", "cal", "nav_events"], ["media", "video", "nav_videos"]];
+    var ph = ((S.contact || {}).phones || [])[0];
+    $("#drawer .panel").innerHTML = '<div class="dw-top"><a class="brand" href="#home"><span class="mark"></span><span class="bt"><b>' + T(S.siteName) + "</b><small>" + T(S.tagline) + '</small></span></a><button class="icon-btn" data-act="close-drawer" aria-label="' + Uraw("close") + '">' + icon("x") + "</button></div>" +
+      '<button type="button" class="dw-search" data-act="dw-search">' + icon("search") + "<span>" + U("search_ph") + "</span></button>" +
+      '<div class="dw-quick">' + QK.map(function (q) { return '<a href="#' + q[0] + '"' + (q[0] === "donate" ? ' class="hot"' : "") + "><span>" + icon(q[1]) + "</span>" + U(q[2]) + "</a>"; }).join("") + "</div>" +
+      '<nav class="dw-nav" aria-label="' + Uraw("menu") + '"><a class="nl" href="#home"><span class="ic">' + icon("home") + "</span><b>" + U("nav_home") + "</b>" + ARROW + "</a>" + NAVG.map(function (g) {
+        var ic = '<span class="ic">' + icon(GI[g[0]] || "info") + "</span>";
+        if (!g[2]) return '<a class="nl" href="#' + g[0] + '">' + ic + "<b>" + U(g[1]) + "</b>" + ARROW + "</a>";
+        return '<details class="dg"><summary class="nl">' + ic + "<b>" + U(g[1]) + '</b><svg class="i chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary><div class="dg-in">' + navItems(g).map(function (c) { return '<a href="' + esc(c[0]) + '"' + (c[3] ? ' target="_blank" rel="noopener"' : "") + ">" + c[1] + "</a>"; }).join("") + "</div></details>";
+      }).join("") + (cloud.canEdit ? '<a class="nl" href="#admin"><span class="ic">' + icon("gear") + "</span><b>" + U("admin") + "</b>" + ARROW + "</a>" : "") + "</nav>" +
+      '<div class="dw-set"><div class="dw-row"><span>' + L3("ভাষা", "Language", "اللغة") + "</span>" + langSwitch() + '</div><div class="dw-row"><span>' + L3("থিম", "Theme", "المظهر") + '</span><div class="dw-theme" role="group">' + [["light", "sun", L3("হালকা", "Light", "فاتح")], ["dark", "moon", L3("গাঢ়", "Dark", "داكن")], ["auto", "auto", L3("অটো", "Auto", "تلقائي")]].map(function (t) { return '<button type="button" data-theme-set="' + t[0] + '" aria-pressed="' + (state.themePref === t[0]) + '">' + icon(t[1]) + "<span>" + t[2] + "</span></button>"; }).join("") + "</div></div></div>" +
+      (ph ? '<a class="dw-call" href="tel:' + esc(String(ph.number || ph).replace(/[^+\d]/g, "")) + '">' + icon("phone") + "<span>" + esc(ph.number || ph) + "</span></a>" : "") +
+      '<div class="dw-foot"><a class="btn primary" href="#donate">' + icon("heart") + U("donate") + "</a></div>";
     applyTheme(state.themePref); applyLang(state.lang);
     var si = $("#searchInput"); if (si) si.placeholder = Uraw("search_ph");
     fitNav();
@@ -725,6 +733,8 @@
     if (mb) { var op = !mo.classList.contains("open"); mo.classList.toggle("open", op); mb.setAttribute("aria-expanded", String(op)); return; }
     if (mo && mo.classList.contains("open")) { mo.classList.remove("open"); $("#moreBtn").setAttribute("aria-expanded", "false"); }
     if (t.closest("[data-act=close-drawer]") || t.closest("#drawer .scrim")) { $("#drawer").classList.remove("open"); return; }
+    if (t.closest("[data-act=dw-search]")) { $("#drawer").classList.remove("open"); var sb = $("#searchBtn"); if (sb) sb.click(); return; }
+    var tsb = t.closest("[data-theme-set]"); if (tsb) { IBT.setTheme(tsb.getAttribute("data-theme-set")); $$("[data-theme-set]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === tsb)); }); return; }
     if (t.closest("#drawer a")) { $("#drawer").classList.remove("open"); }
     if (t.closest("#searchBtn")) { $("#search").classList.add("open"); setTimeout(function () { $("#searchInput").focus(); }, 30); return; }
     if (t === $("#search")) { $("#search").classList.remove("open"); return; }
@@ -814,7 +824,7 @@
   // a preloaded content.json can otherwise arrive while later scripts are still downloading
   var domReady = new Promise(function (res) { if (document.readyState !== "loading") res(); else document.addEventListener("DOMContentLoaded", res); });
   var vReq = fetch("data/videos.json?h=" + Math.floor(Date.now() / 36e5)).then(function (r) { return r.json(); }).then(function (d) { V = d || V; }, function () { });
-  fetch("data/content.json?v=10.2").then(function (r) { return r.json(); }).then(function (d) { return Promise.all([vReq, domReady]).then(function () { boot(d); }); }).catch(function () {
+  fetch("data/content.json?v=10.4").then(function (r) { return r.json(); }).then(function (d) { return Promise.all([vReq, domReady]).then(function () { boot(d); }); }).catch(function () {
     $("#main").innerHTML = '<div class="wrap section"><h1>Imam Bukhari Trust</h1><p>Content could not be loaded. Please refresh.</p></div>';
   });
 })();

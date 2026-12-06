@@ -30,6 +30,7 @@
   function progRow(p) {
     return '<li class="prg"><span class="prg-d">' + esc(h.fdate(p.d)) + (p.e && p.e !== p.d ? " – " + esc(h.fdate(p.e)) : "") + '</span><span class="prg-k k-' + esc((p.k || "").split(" ")[0].toLowerCase()) + '">' + icon(KICON[p.k] || "doc") + esc(kindLabel(p.k)) + '</span><b class="prg-t" lang="' + (/[ঀ-৿]/.test(p.t) ? "bn" : "en") + '">' + esc(p.t) + "</b></li>";
   }
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-prg-more]"); if (!b) return; var ol = $("#prgOut .prg-list"); if (ol) ol.classList.remove("cut"); b.parentNode.remove(); });
   function progList(list, more) { return '<ol class="prg-list">' + list.map(progRow).join("") + "</ol>" + (more ? '<p style="margin-top:14px"><a class="btn sm" href="#programs">' + U("nav_programs") + h.ARROW + "</a></p>" : ""); }
   function fill(sel, fn) { loadPrograms().then(function () { var el = $(sel); if (el) el.innerHTML = fn(PROG); }); }
 
@@ -59,7 +60,7 @@
       var kk = F.k === "Workshop" ? ["Workshop", "Training"] : F.k === "Seminar" ? ["Seminar", "Conference"] : [F.k];
       return (!F.k || kk.indexOf(p.k) > -1) && (!F.y || p.d.slice(0, 4) === F.y) && (!q || p.t.toLowerCase().indexOf(q) > -1);
     });
-    out.innerHTML = list.length ? '<p class="muted prg-n">' + h.num(list.length) + " " + esc(L({ bn: "টি আয়োজন", en: "programmes", ar: "برنامجًا" })) + "</p>" + progList(list) : '<p class="muted">' + esc(L({ bn: "কিছু পাওয়া যায়নি।", en: "Nothing found.", ar: "لا توجد نتائج." })) + "</p>";
+    out.innerHTML = list.length ? '<p class="muted prg-n">' + h.num(list.length) + " " + esc(L({ bn: "টি আয়োজন", en: "programmes", ar: "برنامجًا" })) + "</p>" + progList(list).replace('<ol class="prg-list">', '<ol class="prg-list' + (list.length > 20 ? " cut" : "") + '">') + (list.length > 20 ? '<p class="prg-more-w"><button type="button" class="btn prg-more" data-prg-more>' + esc(L({ bn: "আরও দেখুন", en: "Show more", ar: "عرض المزيد" })) + " (" + h.num(list.length - 20) + ")</button></p>" : "") : '<p class="muted">' + esc(L({ bn: "কিছু পাওয়া যায়নি।", en: "Nothing found.", ar: "لا توجد نتائج." })) + "</p>";
   }
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-pk]"); if (!b) return; F.k = b.dataset.pk; $$("#prgKinds button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); drawList(); });
   document.addEventListener("change", function (e) { if (e.target.id === "prgYear") { F.y = e.target.value; drawList(); } });
