@@ -105,7 +105,7 @@
     function G(g) { geos.push(g); return g; }
     function add(mesh, cast) { mesh.castShadow = !!cast && !low; mesh.receiveShadow = true; root.add(mesh); return mesh; }
     var dayTex = facadeTex(THREE, false), nightTex = facadeTex(THREE, true); texs.push(dayTex, nightTex);
-    var TOUR = !!opts.tour, campusTex = TOUR ? brickTex(THREE) : null; if (campusTex) texs.push(campusTex);
+    var dirty = true, TOUR = !!opts.tour, campusTex = TOUR ? brickTex(THREE) : null; if (campusTex) texs.push(campusTex);
     if (TOUR) { scene.fog = new THREE.Fog(theme === "dark" ? 0x0b1d1a : 0xe3ece2, 120, 420); sun.position.set(-38, 48, 52); sun.intensity = pal.sunI * 1.12; hemi.intensity = pal.hemiI * 1.05; }
 
     // terrain, roads and trees
@@ -294,7 +294,7 @@
       m.position.set(r.x, r.y + 0.01, r.masjid ? r.z + r.d * 0.36 : r.z); m.renderOrder = 4; r.grp.add(m);
     }
     var fontsReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 40px "Hind Siliguri"', "অআ"), document.fonts.load('700 40px "Jakarta"', "Ab")]).catch(function () {}) : Promise.resolve();
-    fontsReady.then(function () { roofs.forEach(roofText); });
+    fontsReady.then(function () { roofs.forEach(roofText); dirty = true; });
     // a few site trees around the IBT plots
     [[-26, -12], [-13, -12], [-27, 12.5 - 4], [-4, -12], [8, -11], [-31, 0]].forEach(function (q) { tree(q[0], -q[1], 1.1); });
 
@@ -304,7 +304,7 @@
     var target = new THREE.Vector3((bb.min.x + bb.max.x) / 2, 3, (bb.min.z + bb.max.z) / 2);
     var corners = []; [bb.min.x, bb.max.x].forEach(function (x) { [bb.min.y, bb.max.y].forEach(function (y) { [bb.min.z, bb.max.z].forEach(function (z) { corners.push(new THREE.Vector3(x, y, z)); }); }); });
     var baseAz = opts.az != null ? opts.az : 0.55, az = baseAz, el = opts.el || 0.52, dist = 120, rotT = 0, minD = 30, maxD = 200, autoRot = !reduced && !opts.snapshot, lastInteract = 0;
-    function placeCam() { camera.position.set(target.x + dist * Math.cos(el) * Math.sin(az), target.y + dist * Math.sin(el), target.z + dist * Math.cos(el) * Math.cos(az)); camera.lookAt(target); if (scene.fog) { scene.fog.near = dist * 1.0; scene.fog.far = dist * 3.4; } }
+    function placeCam() { camera.position.set(target.x + dist * Math.cos(el) * Math.sin(az), target.y + dist * Math.sin(el), target.z + dist * Math.cos(el) * Math.cos(az)); camera.lookAt(target); dirty = true; if (scene.fog) { scene.fog.near = dist * 1.0; scene.fog.far = dist * 3.4; } }
     var fitW = opts.fitWidth || 104, fitH = opts.fitHeight || 36, fitted = false;
     function resize() {
       var w = canvas.clientWidth || canvas.parentNode.clientWidth, h = canvas.clientHeight || canvas.parentNode.clientHeight; if (!w || !h) return;
@@ -366,7 +366,7 @@
 
     var selected = null;
     function select(id, fromUser) {
-      selected = id;
+      selected = id; dirty = true;
       Object.keys(groupMats).forEach(function (k) { groupMats[k].edge.opacity = k === id ? 0.95 : 0; });
       Object.keys(labelNodes).forEach(function (k) { labelNodes[k].classList.toggle("sel", k === id); });
       if (fromUser && opts.onPick) opts.onPick(id);
@@ -402,7 +402,7 @@
     function zoomBy(f) { dist = Math.max(minD, Math.min(maxD, dist * f)); placeCam(); autoRot = false; lastInteract = performance.now(); }
 
     var visible = true, raf = 0, io = null, fly = null, home = null;
-    if (window.IntersectionObserver && !opts.snapshot) { io = new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible && !raf) loop(); }); io.observe(canvas); }
+    if (window.IntersectionObserver && !opts.snapshot) { io = new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) dirty = true; if (visible && !raf) loop(); }); io.observe(canvas); }
     function loop() {
       raf = 0; if (!visible) return;
       if (!autoRot && !drag && !opts.snapshot && performance.now() - lastInteract > 7000 && !reduced) { autoRot = true; baseAz = az - Math.sin(rotT) * 0.28; }
@@ -412,7 +412,8 @@
         dist = fly.a.dist + (fly.b.dist - fly.a.dist) * fe; el = fly.a.el + (fly.b.el - fly.a.el) * fe; az = fly.a.az + fly.dAz * fe; baseAz = az; rotT = 0; placeCam();
         if (ft >= 1) { var cb = fly.cb; fly = null; if (cb) cb(); }
       } else if (autoRot && !opts.noAutoRot) { rotT += 0.0035; az = baseAz + Math.sin(rotT) * 0.28; placeCam(); }
-      renderer.render(scene, camera); updateLabels(); if (opts.onFrame) opts.onFrame(); if (!opts.snapshot) raf = requestAnimationFrame(loop);
+      if (!TOUR || dirty || fly) { dirty = false; renderer.render(scene, camera); updateLabels(); if (opts.onFrame) opts.onFrame(); }
+      if (!opts.snapshot) raf = requestAnimationFrame(loop);
     }
     if (opts.view) { az = opts.view.az; el = opts.view.el; if (opts.view.tx != null) target.set(opts.view.tx, opts.view.ty || 2, opts.view.tz); }
     resize(); placeCam(); home = { x: target.x, y: target.y, z: target.z, dist: dist, el: el, az: az }; if (opts.selected !== undefined) select(opts.selected, false); loop();
@@ -424,10 +425,11 @@
         ctxMat.color.copy(lin(pal.ctxTint)); ctxMat.emissiveIntensity = pal.night * 0.55; facadeMat.color.copy(lin(pal.plaster)); facadeMat.emissiveIntensity = pal.night * 0.7;
         concrete.color.copy(lin(pal.concrete)); ghost.color.copy(lin(pal.ghost)); ghost.opacity = pal.ghostOp; ghostEdge.color.copy(lin(pal.ghostEdge)); ghostEdge.opacity = pal.ghostEdgeOp; domeMat.color.copy(lin(pal.dome));
         Object.keys(groupMats).forEach(function (k) { groupMats[k].edge.color.copy(lin(pal.sel)); });
-        hemi.color.copy(lin(pal.hemiSky)); hemi.groundColor.copy(lin(pal.hemiGround)); hemi.intensity = pal.hemiI; sun.color.copy(lin(pal.sun)); sun.intensity = pal.sunI; renderer.toneMappingExposure = pal.exposure; select(selected, false);
+        hemi.color.copy(lin(pal.hemiSky)); hemi.groundColor.copy(lin(pal.hemiGround)); hemi.intensity = pal.hemiI; sun.color.copy(lin(pal.sun)); sun.intensity = pal.sunI; renderer.toneMappingExposure = pal.exposure; select(selected, false); dirty = true;
       },
       setSelected: function (id) { select(id, false); },
-      hl: function (key) { Object.keys(partEdge).forEach(function (k) { partEdge[k].opacity = k === key ? 1 : 0; }); },
+      hl: function (key) { Object.keys(partEdge).forEach(function (k) { partEdge[k].opacity = k === key ? 1 : 0; }); dirty = true; },
+      poke: function () { dirty = true; },
       zoom: zoomBy,
       // fly the camera to a point (x, z) at a distance; o.home returns to the opening view
       flyTo: function (o, ms, cb) {

@@ -151,11 +151,12 @@
       while (top > 0 && !ok(top)) top--;
       S.imgs.forEach(function (im, k) {
         if (Math.abs(k - i) <= 2 && !im.getAttribute("src")) im.src = I(F.ch[k].img);
-        if (k > top) { im.style.opacity = "0"; return; }
+        if (k > top) { im.style.opacity = "0"; im.style.visibility = "hidden"; im.classList.remove("vis"); return; }
         var u = Math.min((t - k * F.per) / F.per, k === top ? 1 : 9), xf = 0.16, a;
         if (u < -xf || (u > 1 + xf && k < F.ch.length - 1)) a = 0; else if (u < 0) a = (u + xf) / xf; else a = 1;
         if (k === 0 && u < 0) a = 1;
         var z = 1.03 + 0.09 * Math.max(0, Math.min(1, (u + xf) / (1 + xf))), dx = (k % 2 ? -1 : 1) * 1.6 * (u - 0.5);
+        var vis = a > 0 && k >= top - 1; im.style.visibility = vis ? "visible" : "hidden"; im.classList.toggle("vis", vis);
         im.style.opacity = a.toFixed(3); im.style.zIndex = k; im.style.transform = "scale(" + z.toFixed(4) + ") translate3d(" + dx.toFixed(2) + "%,0,0)";
       });
     }

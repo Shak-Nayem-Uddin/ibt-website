@@ -173,19 +173,37 @@
     var pinEls = $$(".tr-pin", pins), parts = B.map(partOf), hov = -1, sizes = null;
     function keyOf(p) { return p ? (p.key || (p.name && p.name.en)) : null; }
     pinEls.forEach(function (el, i) {
-      el.addEventListener("mouseenter", function () { hov = i; });
-      el.addEventListener("mouseleave", function () { if (hov === i) hov = -1; });
-      el.addEventListener("focus", function () { hov = i; });
-      el.addEventListener("blur", function () { if (hov === i) hov = -1; });
+      el.addEventListener("mouseenter", function () { hov = i; if (SC && SC.poke) SC.poke(); });
+      el.addEventListener("mouseleave", function () { if (hov === i) { hov = -1; if (SC && SC.poke) SC.poke(); } });
+      el.addEventListener("focus", function () { hov = i; if (SC && SC.poke) SC.poke(); });
+      el.addEventListener("blur", function () { if (hov === i) { hov = -1; if (SC && SC.poke) SC.poke(); } });
     });
     function measure() {
       sizes = pinEls.map(function (el) { el.classList.remove("cmp"); var fw = el.offsetWidth, hh = el.offsetHeight; el.classList.add("cmp"); var cw = el.offsetWidth; el.classList.remove("cmp"); return { fw: fw, cw: cw, h: hh }; });
     }
     var safeFn = null;
     function hit(r, list) { for (var k = 0; k < list.length; k++) { var o = list[k]; if (r.x < o.x + o.w + 4 && r.x + r.w + 4 > o.x && r.y < o.y + o.h + 4 && r.y + r.h + 4 > o.y) return true; } return false; }
+    var LAY = null, LAYT = 0, LAYS = null;
+    function layout(P) {
+      var small = cv.clientWidth < 700, sfe = safeFn ? safeFn() : { r: 0 }, maxX = cv.clientWidth - (sfe.r || 0) - 4, minY = 50, placed = [], map = {};
+      var list = P.filter(Boolean).slice().sort(function (a, b) { return b.ay - a.ay; });
+      list.forEach(function (o) {
+        var z = sizes[o.i], open = o.i === hov, cmp = small && !open, w = cmp ? z.cw : z.fw, hh = z.h, r = null, fold = false, ks = [];
+        for (var k0 = 0; k0 < (small ? 4 : 6); k0++) [0, -1, 1, -2, 2].forEach(function (sx) { ks.push(k0 * 5 + sx + 2); });
+        function slot(id) { var k = Math.floor(id / 5), sx = (id % 5) - 2, yy = Math.max(minY, o.ay - 18 - hh - k * (hh + 6)); return { x: Math.max(4, Math.min(maxX - w, o.ax - w / 2 + sx * (w * 0.55 + 8))), y: yy, w: w, h: hh }; }
+        for (var pass = 0; pass < 2 && !r; pass++) {
+          for (var q = 0; q < ks.length; q++) { var c = slot(ks[q]); if (open || !hit(c, placed)) { r = c; break; } }
+          if (!r && !cmp) { cmp = true; w = z.cw; } else if (!r) break;
+        }
+        if (!r) { cmp = true; w = z.cw; r = { x: o.ax - w / 2, y: o.ay - hh / 2, w: w, h: hh }; fold = true; } else if (o.v) placed.push(r);
+        map[o.i] = { dx: r.x - o.ax, dy: r.y - o.ay, h: hh };
+        o.el.classList.toggle("fold", fold); o.el.classList.toggle("cmp", cmp); o.el.classList.toggle("on", open); o.el.style.zIndex = open ? 5 : 1;
+      });
+      LAY = { map: map, w: cv.clientWidth, hov: hov };
+    }
     window.IBT3D.load().then(function () {
       if (!app()) return;
-      SC = window.IBT3D.mount(cv, { vision: true, tour: true, groups: groups, context: (C().masterplan || {}).context, theme: h.state && h.state.theme, noAutoRot: false, az: 0.55,
+      SC = window.IBT3D.mount(cv, { vision: true, tour: true, groups: groups, context: (C().masterplan || {}).context, theme: h.state && h.state.theme, noAutoRot: true, az: 0.55,
         safe: safeFn = function () {
           var cr = cv.getBoundingClientRect(), out = { r: 0, b: 0 }, cd = $(".tr-card", a), it = $(".tr-intro", a);
           if (cd) { var q = cd.getBoundingClientRect(); if (q.height && q.top < cr.bottom - 40 && q.left > cr.left + cr.width * 0.4) out.r = cr.right - q.left + 10; }
@@ -194,39 +212,30 @@
         },
         onFrame: function () {
           if (!SC || !SC.project) return;
-          var st = app() && app().dataset.state;
-          if (!sizes || sizes.some(function (z) { return !z.fw; }) || !mountMap._ms || performance.now() - mountMap._ms > 3000) { measure(); mountMap._ms = performance.now(); }
-          var small = cv.clientWidth < 700, P = [], sfe = (mountMap._sf && performance.now() - mountMap._sft < 500) ? mountMap._sf : (mountMap._sft = performance.now(), mountMap._sf = safeFn ? safeFn() : { r: 0 }), maxX = cv.clientWidth - (sfe.r || 0) - 4, minY = 50;
-          pinEls.forEach(function (el, i) {
-            var p = parts[i]; if (!p) return;
-            var hy = ((p.status ? B[i].floors : p.ghostFloors) || B[i].floors || 10) * 0.85 * (p.status === "mosque" ? 1.15 : 1) + 0.9, a = SC.project(p.x, hy, p.z);
-            P.push({ el: el, ax: a.x, ay: a.y, v: a.vis, i: i });
+          var st = app() && app().dataset.state, now = performance.now();
+          if (!sizes || sizes.some(function (z) { return !z.fw; })) measure();
+          var P = pinEls.map(function (el, i) {
+            var p = parts[i]; if (!p) return null;
+            var hy = ((p.status ? B[i].floors : p.ghostFloors) || B[i].floors || 10) * 0.85 * (p.status === "mosque" ? 1.15 : 1) + 0.9, q = SC.project(p.x, hy, p.z);
+            return { el: el, ax: q.x, ay: q.y, v: q.vis, i: i };
           });
-          // labels for the buildings nearest the viewer are placed first; the rest step up or fold to a number
-          P.sort(function (a, b) { return b.ay - a.ay; });
-          var placed = [];
+          // the label layout is worked out only when the view has settled (not on every frame), so labels never jump;
+          // while the camera moves each label travels with its building
+          if (!LAY || LAY.w !== cv.clientWidth || LAY.hov !== hov) layout(P);
+          var sig = P.reduce(function (t, o) { return o ? t + o.ax * 1.3 + o.ay : t; }, 0);
+          if (LAYS != null && Math.abs(sig - LAYS) > 0.5) { clearTimeout(LAYT); LAYT = setTimeout(function () { if (!SC) return; LAY = null; SC.poke && SC.poke(); }, 300); }
+          LAYS = sig;
           P.forEach(function (o) {
-            var z = sizes[o.i], open = o.i === hov, cmp = small && !open, w = cmp ? z.cw : z.fw, hh = z.h, r = null;
-            var steps = small ? 4 : 6, fold = false, ks = [];
-            // slots: straight up first, then up-left / up-right, a little higher each time
-            if (o.el._k != null) ks.push(o.el._k);
-            for (var k0 = 0; k0 < steps; k0++) [0, -1, 1, -2, 2].forEach(function (sx) { var id = k0 * 5 + sx + 2; if (ks.indexOf(id) < 0) ks.push(id); });
-            function slot(id) { var k = Math.floor(id / 5), sx = (id % 5) - 2, yy = Math.max(minY, o.ay - 18 - hh - k * (hh + 6)); return { x: Math.max(4, Math.min(maxX - w, o.ax - w / 2 + sx * (w * 0.55 + 8))), y: yy, w: w, h: hh, k: id }; }
-            for (var pass = 0; pass < 2 && !r; pass++) {
-              for (var q = 0; q < ks.length; q++) { var c = slot(ks[q]); if (open || !hit(c, placed)) { r = c; break; } }
-              if (!r && !cmp) { cmp = true; w = z.cw; } else if (!r) break;
-            }
-            if (!r) { cmp = true; w = z.cw; r = { x: o.ax - w / 2, y: o.ay - hh / 2, w: w, h: hh, k: null }; fold = true; } else placed.push(r);
-            o.el._k = r.k; o.el.classList.toggle("fold", fold);
-            o.el.classList.toggle("cmp", cmp); o.el.classList.toggle("on", open);
-            o.el.style.transform = "translate(" + r.x.toFixed(1) + "px," + r.y.toFixed(1) + "px)";
-            o.el.style.setProperty("--lead", Math.max(6, o.ay - (r.y + hh)).toFixed(1) + "px");
-            o.el.style.setProperty("--lx", (o.ax - r.x).toFixed(1) + "px");
-            o.el.style.zIndex = open ? 5 : 1;
+            if (!o) return; var L0 = LAY.map[o.i]; if (!L0) return;
+            var x = o.ax + L0.dx, y = o.ay + L0.dy;
+            o.el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+            o.el.style.setProperty("--lead", Math.max(6, o.ay - (y + L0.h)).toFixed(1) + "px");
+            o.el.style.setProperty("--lx", (o.ax - x).toFixed(1) + "px");
             o.el.classList.toggle("hid", !o.v || st !== "map");
           });
           if (SC.hl) { var k2 = hov > -1 ? keyOf(parts[hov]) : (st !== "map" && ST.b ? keyOf(partOf(ST.b)) : null); if (k2 !== SC._hl) { SC._hl = k2; SC.hl(k2); } }
         } });
+
       if (!SC) { a.classList.add("no3d"); return; }
       h.scenes && h.scenes().push(SC);
     }).catch(function () { a.classList.add("no3d"); });
