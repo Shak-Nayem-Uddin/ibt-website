@@ -476,6 +476,10 @@
   /* ================= Quran ================= */
   var QAPI = "https://api.quran.com/api/v4/";
   var RECITERS = [[7, "Mishari Rashid al-Afasy"], [3, "Abdur-Rahman as-Sudais"], [10, "Sa'ud ash-Shuraym"], [4, "Abu Bakr al-Shatri"], [2, "AbdulBaset AbdulSamad (Murattal)"], [1, "AbdulBaset AbdulSamad (Mujawwad)"], [9, "Mohamed Siddiq al-Minshawi (Murattal)"], [8, "Mohamed Siddiq al-Minshawi (Mujawwad)"], [6, "Mahmoud Khalil Al-Husary"], [12, "Mahmoud Khalil Al-Husary (Muallim)"], [5, "Hani ar-Rifai"], [11, "Mohamed al-Tablawi"]];
+  // Bangla translations and tafsirs available on quran.com (ids from /resources)
+  var QTR = [[162, { bn: "আল-বায়ান (বায়ান ফাউন্ডেশন)", en: "Al-Bayan (Bayaan Foundation)", ar: "البيان (مؤسسة البيان)" }], [213, { bn: "ড. আবু বকর মুহাম্মাদ যাকারিয়া", en: "Dr. Abu Bakr Muhammad Zakaria", ar: "د. أبو بكر محمد زكريا" }], [161, { bn: "তাইসিরুল কুরআন", en: "Taisirul Quran", ar: "تيسير القرآن" }], [163, { bn: "শাইখ মুজিবুর রহমান", en: "Sheikh Mujibur Rahman", ar: "الشيخ مجيب الرحمن" }]];
+  var QTF = [[164, { bn: "তাফসীর ইবনে কাসীর (বাংলা)", en: "Tafsir Ibn Kathir (Bangla)", ar: "تفسير ابن كثير (بنغالي)" }, "bn"], [166, { bn: "তাফসীর আবু বকর যাকারিয়া (বাংলা)", en: "Tafsir Abu Bakr Zakaria (Bangla)", ar: "تفسير أبو بكر زكريا (بنغالي)" }, "bn"], [165, { bn: "তাফসীর আহসানুল বায়ান (বাংলা)", en: "Tafsir Ahsanul Bayaan (Bangla)", ar: "تفسير أحسن البيان (بنغالي)" }, "bn"], [381, { bn: "তাফসীর ফাতহুল মাজীদ (বাংলা)", en: "Tafsir Fathul Majid (Bangla)", ar: "فتح المجيد (بنغالي)" }, "bn"], [169, { bn: "তাফসীর ইবনে কাসীর (ইংরেজি, সংক্ষিপ্ত)", en: "Tafsir Ibn Kathir (English, abridged)", ar: "تفسير ابن كثير (إنجليزي مختصر)" }, "en"]];
+  function qName(list, id) { var x = list.filter(function (r) { return r[0] === id; })[0]; return x ? (x[1][st.lang] || x[1].bn) : ""; }
   var qcache = {};
   function qget(path) {
     if (qcache[path]) return qcache[path];
@@ -484,8 +488,12 @@
     return qcache[path];
   }
   function qs() {
-    var d = { mode: "surah", n: 1, reciter: 7, trBn: true, trEn: st.lang !== "bn", tafsir: st.lang === "en" ? 169 : 166, tafAll: false, size: 2 };
-    try { var s = JSON.parse(h.ls("ibt_q") || "{}"); Object.keys(s).forEach(function (k) { d[k] = s[k]; }); } catch (e) { }
+    var d = { mode: "surah", n: 1, reciter: 7, trBn: true, trEn: st.lang !== "bn", trBnId: 162, tafsir: st.lang === "en" ? 169 : 164, tafAll: false, size: 2, qv: 2 };
+    try {
+      var s = JSON.parse(h.ls("ibt_q") || "{}");
+      if (s.qv !== 2) { delete s.tafsir; delete s.trBnId; } // new defaults: Al-Bayan + Tafsir Ibn Kathir (Bangla)
+      Object.keys(s).forEach(function (k) { d[k] = s[k]; }); d.qv = 2;
+    } catch (e) { }
     return d;
   }
   function qsave(s) { h.ls("ibt_q", JSON.stringify(s)); }
@@ -524,7 +532,8 @@
     top.innerHTML = '<div><label>' + U("surah") + '</label><select class="input" aria-label="' + esc(Uraw("surah")) + '" data-q="surah">' + Q.chapters.map(function (c) { return '<option value="' + c.id + '"' + (s.mode === "surah" && c.id === s.n ? " selected" : "") + ">" + digits(c.id) + ". " + esc(c.name_simple) + " · " + esc(c.translated_name.name) + "</option>"; }).join("") + "</select></div>" +
       '<div><label>' + U("juz") + '</label><select class="input" aria-label="' + esc(Uraw("juz")) + '" data-q="juz"><option value="">—</option>' + Array.apply(null, Array(30)).map(function (_, i) { return '<option value="' + (i + 1) + '"' + (s.mode === "juz" && s.n === i + 1 ? " selected" : "") + ">" + U("juz") + " " + digits(i + 1) + "</option>"; }).join("") + "</select></div>" +
       '<div><label>' + U("reciter") + '</label><select class="input" aria-label="' + esc(Uraw("reciter")) + '" data-q="reciter">' + RECITERS.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === s.reciter ? " selected" : "") + ">" + esc(r[1]) + "</option>"; }).join("") + "</select></div>" +
-      '<div><label>' + U("tafsir") + '</label><select class="input" aria-label="' + esc(Uraw("tafsir")) + '" data-q="tafsir"><option value="166"' + (s.tafsir === 166 ? " selected" : "") + ">" + esc(Uraw("tafsir_zakaria")) + '</option><option value="169"' + (s.tafsir === 169 ? " selected" : "") + ">" + esc(Uraw("tafsir_kathir")) + "</option></select></div>" +
+      '<div><label>' + L({ bn: "বাংলা অনুবাদ", en: "Bangla translation", ar: "الترجمة البنغالية" }) + '</label><select class="input" aria-label="' + esc(L({ bn: "বাংলা অনুবাদ", en: "Bangla translation", ar: "الترجمة البنغالية" })) + '" data-q="trBnId">' + QTR.map(function (r) { return '<option value="' + r[0] + '"' + (s.trBnId === r[0] ? " selected" : "") + ">" + esc(r[1][st.lang] || r[1].bn) + "</option>"; }).join("") + "</select></div>" +
+      '<div><label>' + U("tafsir") + '</label><select class="input" aria-label="' + esc(Uraw("tafsir")) + '" data-q="tafsir">' + QTF.map(function (r) { return '<option value="' + r[0] + '"' + (s.tafsir === r[0] ? " selected" : "") + ">" + esc(r[1][st.lang] || r[1].bn) + "</option>"; }).join("") + "</select></div>" +
       '<div class="q-acts"><button class="btn primary sm" data-q="play">' + icon("play") + U("play_all") + '</button><button class="toggle" data-q="trBn" aria-pressed="' + !!s.trBn + '">বাংলা</button><button class="toggle" data-q="trEn" aria-pressed="' + !!s.trEn + '">English</button><button class="toggle" data-q="tafAll" aria-pressed="' + !!s.tafAll + '">' + icon("doc") + U(s.tafAll ? "hide_tafsir" : "show_tafsir") + '</button><button class="toggle" data-q="size" aria-label="' + esc(Uraw("font_size")) + '" title="' + esc(Uraw("font_size")) + '">A<small>A</small></button></div>';
   }
   function loadPart(reset) {
@@ -539,7 +548,7 @@
       drawNav();
     }
     $("#qMore").innerHTML = '<div class="spinner"></div>';
-    var path = (s.mode === "surah" ? "verses/by_chapter/" : "verses/by_juz/") + s.n + "?words=false&translations=213,20&fields=text_uthmani&per_page=50&page=" + (Q.page + 1);
+    var path = (s.mode === "surah" ? "verses/by_chapter/" : "verses/by_juz/") + s.n + "?words=false&translations=" + s.trBnId + ",20&fields=text_uthmani&per_page=50&page=" + (Q.page + 1);
     qget(path).then(function (d) {
       Q.page = d.pagination.current_page; Q.totalPages = d.pagination.total_pages;
       body.insertAdjacentHTML("beforeend", d.verses.map(ayahHtml).join(""));
@@ -552,10 +561,10 @@
   }
   function ayahHtml(v) {
     var s = Q.s, trs = {}; (v.translations || []).forEach(function (t) { trs[t.resource_id] = t.text; });
-    var bn = trs[213] ? clean(String(trs[213]).replace(/<sup[^>]*>(.*?)<\/sup>/g, "<sup>$1</sup>")) : "", en = trs[20] ? clean(String(trs[20]).replace(/<sup[^>]*>.*?<\/sup>/g, "")) : "";
+    var bid = s.trBnId, bn = trs[bid] ? clean(String(trs[bid]).replace(/<sup[^>]*>(.*?)<\/sup>/g, "<sup>$1</sup>")) : "", en = trs[20] ? clean(String(trs[20]).replace(/<sup[^>]*>.*?<\/sup>/g, "")) : "";
     return '<article class="ayah" id="v-' + esc(v.verse_key.replace(":", "-")) + '" data-key="' + esc(v.verse_key) + '"><div class="side"><span class="k">' + esc(v.verse_key) + '</span><button data-q="playone" aria-label="' + esc(Uraw("play_all")) + '">' + icon("play") + '</button><button data-copy="' + esc(v.text_uthmani + " (" + v.verse_key + ")") + '" aria-label="' + esc(Uraw("copy")) + '">' + icon("copy") + "</button></div><div>" +
       '<div class="ar" lang="ar" dir="rtl">' + esc(v.text_uthmani) + ' <span class="end">﴿' + arNum(v.verse_number) + "﴾</span></div>" +
-      (bn ? '<p class="tr" lang="bn" data-tr="bn"' + (s.trBn ? "" : " hidden") + "><small>" + esc(Uraw("bn_zakaria")) + "</small>" + bn + "</p>" : "") +
+      (bn ? '<p class="tr" lang="bn" data-tr="bn"' + (s.trBn ? "" : " hidden") + "><small>" + esc(qName(QTR, bid)) + "</small>" + bn + "</p>" : "") +
       (en ? '<p class="tr" lang="en" dir="ltr" data-tr="en"' + (s.trEn ? "" : " hidden") + "><small>" + esc(Uraw("en_saheeh")) + "</small>" + en + "</p>" : "") +
       '<button class="tf-btn" data-q="tf">' + icon("doc") + U("tafsir") + '</button><div class="tf" hidden></div></div></article>';
   }
@@ -568,8 +577,8 @@
     box.innerHTML = '<div class="spinner" style="margin:6px auto"></div>';
     qget("tafsirs/" + id + "/by_ayah/" + key).then(function (d) {
       var txt = clean((d.tafsir || {}).text);
-      box.setAttribute("lang", id === 166 ? "bn" : "en"); box.setAttribute("dir", "ltr");
-      box.innerHTML = "<h4>" + esc(Uraw(id === 166 ? "tafsir_zakaria" : "tafsir_kathir")) + "</h4>" + (txt || '<p class="faint">—</p>'); box.dataset.loaded = key + ":" + id;
+      box.setAttribute("lang", id === 169 ? "en" : "bn"); box.setAttribute("dir", "ltr");
+      box.innerHTML = "<h4>" + esc(qName(QTF, id)) + "</h4>" + (txt || '<p class="faint">—</p>'); box.dataset.loaded = key + ":" + id;
     }, function () { box.innerHTML = '<p class="faint">' + U("load_failed") + "</p>"; });
   }
   var qObs = null;
@@ -614,6 +623,7 @@
     if (k === "surah") { s.mode = "surah"; s.n = +v; qAudioStop(); loadPart(true); drawTop(); }
     if (k === "juz" && v) { s.mode = "juz"; s.n = +v; qAudioStop(); loadPart(true); drawTop(); }
     if (k === "reciter") { s.reciter = +v; if (Q.playing) qPlay(Q.playing); }
+    if (k === "trBnId") { s.trBnId = +v; s.trBn = true; qAudioStop(); loadPart(true); drawTop(); }
     if (k === "tafsir") { s.tafsir = +v; $$(".ayah .tf").forEach(function (t) { if (!t.hidden) openTafsir(t.closest(".ayah")); else t.dataset.loaded = ""; }); }
     qsave(s); window.scrollTo({ top: 0 });
   });
