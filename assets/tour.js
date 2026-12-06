@@ -185,7 +185,7 @@
     function hit(r, list) { for (var k = 0; k < list.length; k++) { var o = list[k]; if (r.x < o.x + o.w + 4 && r.x + r.w + 4 > o.x && r.y < o.y + o.h + 4 && r.y + r.h + 4 > o.y) return true; } return false; }
     window.IBT3D.load().then(function () {
       if (!app()) return;
-      SC = window.IBT3D.mount(cv, { vision: true, tour: true, groups: groups, context: (C().masterplan || {}).context, theme: h.state && h.state.theme, noAutoRot: false, az: 0.78, el: 0.44,
+      SC = window.IBT3D.mount(cv, { vision: true, tour: true, groups: groups, context: (C().masterplan || {}).context, theme: h.state && h.state.theme, noAutoRot: false, az: 0.55,
         safe: safeFn = function () {
           var cr = cv.getBoundingClientRect(), out = { r: 0, b: 0 }, cd = $(".tr-card", a), it = $(".tr-intro", a);
           if (cd) { var q = cd.getBoundingClientRect(); if (q.height && q.top < cr.bottom - 40 && q.left > cr.left + cr.width * 0.4) out.r = cr.right - q.left + 10; }

@@ -299,7 +299,7 @@
     [[-26, -12], [-13, -12], [-27, 12.5 - 4], [-4, -12], [8, -11], [-31, 0]].forEach(function (q) { tree(q[0], -q[1], 1.1); });
 
     // frame the IBT buildings (not the whole neighbourhood)
-    var bb = new THREE.Box3(), pad = opts.tour ? 2.5 : 7; (opts.groups || []).forEach(function (gp) { gp.parts.forEach(function (p) { if (!(p.floors && p.floors.length) && !(TOUR && p.kind !== "ground")) return; bb.expandByPoint(new THREE.Vector3(p.x - p.w / 2 - pad, 0, p.z - p.d / 2 - pad)); bb.expandByPoint(new THREE.Vector3(p.x + p.w / 2 + pad, 10, p.z + p.d / 2 + pad)); }); });
+    var bb = new THREE.Box3(), pad = 7; (opts.groups || []).forEach(function (gp) { gp.parts.forEach(function (p) { if (!(p.floors && p.floors.length)) return; bb.expandByPoint(new THREE.Vector3(p.x - p.w / 2 - pad, 0, p.z - p.d / 2 - pad)); bb.expandByPoint(new THREE.Vector3(p.x + p.w / 2 + pad, 10, p.z + p.d / 2 + pad)); }); });
     if (bb.isEmpty()) bb.set(new THREE.Vector3(-40, 0, -10), new THREE.Vector3(40, 10, 20));
     var target = new THREE.Vector3((bb.min.x + bb.max.x) / 2, 3, (bb.min.z + bb.max.z) / 2);
     var corners = []; [bb.min.x, bb.max.x].forEach(function (x) { [bb.min.y, bb.max.y].forEach(function (y) { [bb.min.z, bb.max.z].forEach(function (z) { corners.push(new THREE.Vector3(x, y, z)); }); }); });
@@ -317,7 +317,7 @@
       var xc = -sr / w, yc = sb / h, kx = (w - sr) / w, ky = (h - sb) / h;
       for (var it = 0; it < 22; it++) {
         var mid = (lo + hi) / 2, ok = true; dist = mid; placeCam(); camera.updateMatrixWorld();
-        for (var c = 0; c < corners.length; c++) { pv.copy(corners[c]).project(camera); if (Math.abs(pv.x - xc) > 0.95 * kx || pv.y - yc > (TOUR ? 0.52 : 0.7) * ky || pv.y - yc < -0.9 * ky) { ok = false; break; } }
+        for (var c = 0; c < corners.length; c++) { pv.copy(corners[c]).project(camera); if (Math.abs(pv.x - xc) > 0.9 * kx || pv.y - yc > 0.72 * ky || pv.y - yc < -0.8 * ky) { ok = false; break; } }
         if (ok) hi = mid; else lo = mid;
       }
       var fitD = hi; dist = keep;
