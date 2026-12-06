@@ -113,6 +113,11 @@
     } else {
       S.imgs = [].slice.call(sec.querySelectorAll(".sf-s"));
       if (S.load) S.load.classList.add("done");
+      // first slides at once, the rest quietly in the background, two at a time
+      S.imgs.slice(0, 3).forEach(function (im, k) { im.src = I(F.ch[k].img); });
+      var qi = 3;
+      function more() { if (qi >= S.imgs.length || !document.body.contains(sec)) return; var im = S.imgs[qi], k = qi++; if (im.getAttribute("src")) return more(); im.onload = im.onerror = function () { setTimeout(more, 60); }; im.src = I(F.ch[k].img); }
+      setTimeout(function () { more(); more(); }, 2500);
     }
     live.push(S); return S;
   }
@@ -142,9 +147,12 @@
     if (F.kind === "slides") {
       var i = Math.max(0, Math.min(F.ch.length - 1, Math.floor(t / F.per)));
       if (i !== S.slide) { S.slide = i; if (S.tag) S.tag.textContent = L(F.ch[i].real ? REAL : CONCEPT); S.sec.classList.toggle("is-real", !!F.ch[i].real); }
+      var ok = function (k) { var im = S.imgs[k]; return im && im.complete && im.naturalWidth > 0; }, top = Math.min(F.ch.length - 1, Math.floor(t / F.per + 0.16));
+      while (top > 0 && !ok(top)) top--;
       S.imgs.forEach(function (im, k) {
         if (Math.abs(k - i) <= 2 && !im.getAttribute("src")) im.src = I(F.ch[k].img);
-        var u = (t - k * F.per) / F.per, xf = 0.16, a;
+        if (k > top) { im.style.opacity = "0"; return; }
+        var u = Math.min((t - k * F.per) / F.per, k === top ? 1 : 9), xf = 0.16, a;
         if (u < -xf || (u > 1 + xf && k < F.ch.length - 1)) a = 0; else if (u < 0) a = (u + xf) / xf; else a = 1;
         if (k === 0 && u < 0) a = 1;
         var z = 1.03 + 0.09 * Math.max(0, Math.min(1, (u + xf) / (1 + xf))), dx = (k % 2 ? -1 : 1) * 1.6 * (u - 0.5);
