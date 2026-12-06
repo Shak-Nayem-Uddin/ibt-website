@@ -488,7 +488,7 @@
     return qcache[path];
   }
   function qs() {
-    var d = { mode: "surah", n: 1, reciter: 7, trBn: true, trEn: st.lang !== "bn", trBnId: 162, tafsir: st.lang === "en" ? 169 : 164, tafAll: false, size: 2, qv: 2 };
+    var d = { mode: "surah", n: 1, reciter: 7, trBn: true, trEn: st.lang !== "bn", trBnId: 162, tafsir: 164, tafAll: false, size: 2, qv: 2 };
     try {
       var s = JSON.parse(h.ls("ibt_q") || "{}");
       if (s.qv !== 2) { delete s.tafsir; delete s.trBnId; } // new defaults: Al-Bayan + Tafsir Ibn Kathir (Bangla)
