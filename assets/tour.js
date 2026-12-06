@@ -62,9 +62,9 @@
     { id: "club", part: "Senior Citizens' & Youth Club", fund: "sadaqah", floors: 10, img: "gen-club", text: t3("প্রবীণদের সম্মানজনক সময় ও তরুণদের জন্য ইসলামিক ক্লাব।", "Time with dignity for elders and an Islamic club for young people.", "وقت كريم لكبار السن ونادٍ إسلامي للشباب."),
       rooms: [{ n: t3("প্রবীণদের লাউঞ্জ", "Seniors' lounge", "صالة كبار السن"), k: "lounge", t: t3("বই, আলোচনা ও বিশ্রাম।", "Books, conversation and rest.", "الكتب والحديث والراحة.") }, { n: t3("যুব কার্যক্রম হল", "Youth activity hall", "قاعة أنشطة الشباب"), k: "youth", t: t3("খেলাধুলা ও তরুণদের কার্যক্রম।", "Games and youth programmes.", "الألعاب وبرامج الشباب.") }] }
   ];
-  // concept rooms: realistic Blender renders (Poly Haven CC0 assets) replace the procedural 3D rooms
+  // concept rooms: photoreal concept renders (no people), one per room type
   var RND = "classroom dining dorm hifz itlab lab lecture library lounge maktab museum office studio training youth".split(" ");
-  B.forEach(function (b) { b.rooms.forEach(function (r) { if (r.k && RND.indexOf(r.k) > -1) { r.img = ["rnd-" + r.k]; if (r.k !== "museum") { r.v = "files/tour/room-" + r.k + ".mp4"; r.vp = "vid-" + r.k; } r.cg = true; delete r.k; } }); });
+  B.forEach(function (b) { b.rooms.forEach(function (r) { if (r.k && RND.indexOf(r.k) > -1) { r.img = ["rnd-" + r.k]; r.cg = true; delete r.k; } }); });
   IBT.tourData = B;
   function partOf(b) { var out = null; ((C().masterplan || {}).groups || []).forEach(function (g) { g.parts.forEach(function (p) { if (p.name && p.name.en === b.part) out = p; }); }); return out; }
   function nameOf(b) { var p = partOf(b); return p ? L(p.name) : b.id; }
@@ -273,23 +273,19 @@
   }, { passive: true });
 
   /* ---------- home: a short film teaser for the virtual tour ---------- */
-  var HT = ["library", "classroom", "lounge", "hifz", "itlab", "dining"];
   IBT.afterHooks.push(function (route) {
     if (route !== "home" || $("#main .ht-sec")) return;
     var after = $("#main .home-build"); if (!after) return;
     var sec = document.createElement("section"); sec.className = "section tight ht-sec";
-    sec.innerHTML = '<div class="wrap"><div class="ht rv in"><div class="ht-media"><video muted playsinline preload="none" poster="' + esc(I("vid-" + HT[0])) + '" aria-hidden="true"></video><span class="ht-chip">' + icon("cube") + L({ bn: "ধারণাচিত্র · চূড়ান্ত নকশা নয়", en: "Concept · not the final design", ar: "تصور مبدئي · ليس التصميم النهائي" }) + '</span><span class="ht-room"></span></div>' +
+    sec.innerHTML = '<div class="wrap"><div class="ht rv in"><div class="ht-media"><video muted loop playsinline preload="none" poster="files/film/teaser.webp" aria-hidden="true"></video><span class="ht-chip">' + icon("cube") + L({ bn: "ধারণাচিত্র · চূড়ান্ত নকশা নয়", en: "Concept · not the final design", ar: "تصور مبدئي · ليس التصميم النهائي" }) + '</span><span class="ht-room"></span></div>' +
       '<div class="ht-txt"><div class="eyebrow">' + L({ bn: "ভার্চুয়াল ট্যুর · ৩ডি", en: "Virtual tour · 3D", ar: "جولة افتراضية · ثلاثية الأبعاد" }) + '</div><h2 class="h-section">' + L({ bn: "ভবিষ্যতের ক্যাম্পাস ঘুরে দেখুন", en: "Walk through the future campus", ar: "تجوّل في الحرم المستقبلي" }) + "</h2><p>" +
       L({ bn: "মাসজিদ, একাডেমিক কমপ্লেক্সসহ ১৪টি ভবন ৩ডি মাস্টারপ্ল্যানে দেখুন, তারপর ভেতরে ঢুকে শ্রেণিকক্ষ, লাইব্রেরি, হিফয হালাকা ও অন্যান্য রুম ভিডিওর মতো ঘুরে দেখুন।", en: "See 14 buildings, including the masjid and the academic complex, on the 3D master plan, then step inside classrooms, the library, hifz halaqas and more, played like a film.", ar: "شاهد ١٤ مبنى، منها المسجد والمجمع الأكاديمي، على المخطط ثلاثي الأبعاد، ثم ادخل الفصول والمكتبة وحلقات التحفيظ وغيرها كأنك تشاهد فيلمًا." }) +
       '</p><div class="ht-act"><a class="btn gold" href="#tour" data-film-go>' + icon("play") + L({ bn: "ভিডিওর মতো দেখুন", en: "Watch like a film", ar: "شاهد كفيلم" }) + '</a><a class="btn on-dark" href="#tour">' + icon("cube") + L({ bn: "৩ডি ম্যাপে ঘুরুন", en: "Explore the 3D map", ar: "استكشف الخريطة" }) + "</a></div></div></div></div>";
     after.parentNode.insertBefore(sec, after.nextSibling);
-    var v = $("video", sec), lab = $(".ht-room", sec), k = 0;
-    function room(id) { var r = null; B.forEach(function (b) { b.rooms.forEach(function (x) { if (!r && x.v && x.v.indexOf("room-" + id + ".") > -1) r = x; }); }); return r; }
-    function play(i) { var r = room(HT[i]); if (!r) return; v.src = r.v; v.poster = I(r.vp); lab.textContent = L(r.n); var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); }
-    lab.textContent = (room(HT[0]) ? L(room(HT[0]).n) : "");
-    v.addEventListener("ended", function () { k = (k + 1) % HT.length; play(k); });
+    var v = $("video", sec), lab = $(".ht-room", sec);
+    lab.textContent = L({ bn: "৩ডি মাস্টারপ্ল্যান ফিল্ম", en: "3D master-plan film", ar: "فيلم المخطط ثلاثي الأبعاد" });
     if (RM() || !("IntersectionObserver" in window)) return;
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { if (!v.src) play(k); else { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } } else if (v.src) v.pause(); }); }, { threshold: 0.35 });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { if (!v.getAttribute("src")) v.src = "files/film/teaser.mp4"; var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } else v.pause(); }); }, { threshold: 0.35 });
     io.observe(v);
   });
   document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("[data-film-go]"); if (a) try { sessionStorage.setItem("ibtFilm", "1"); } catch (x) { } });
@@ -299,7 +295,7 @@
     filmStop();
     ST = { b: null, r: null, ri: 0 }; mountMap();
     var go = false; try { go = sessionStorage.getItem("ibtFilm") === "1"; sessionStorage.removeItem("ibtFilm"); } catch (x) { }
-    if (go) setTimeout(function () { if (app() && !FILM.on) filmStart(); }, 1600);
+    // the campus film on top of the page now plays by itself (flight.js)
   });
 
   // menu entry; the home page shows a short teaser, the full 3D lives on #tour

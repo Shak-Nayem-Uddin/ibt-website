@@ -1,48 +1,74 @@
-/* IBT virtual tour: continuous, scroll-driven films (image sequences on a canvas).
-   1) the 3D master-plan flight over the campus, 2) a walk through the concept rooms. */
+/* IBT virtual tour v3: a film that plays on its own as soon as the page opens.
+   1) the Blender master-plan flight (real video, 1080p / 576p), 2) a walk through the interiors (stills, Ken Burns).
+   The page scroll follows the film while it plays; when the visitor scrolls, the film jumps with the scroll
+   (fast), and it carries on by itself a moment after the visitor stops. */
 (function () {
   "use strict";
   var IBT = window.IBT, h = IBT.H;
   function L(o) { var l = IBT.state.lang; return o[l] || o.bn || o.en; }
   function esc(s) { return h.esc(s); }
-  function d3(n) { return (n < 10 ? "00" : n < 100 ? "0" : "") + n; }
+  function T(bn, en, ar) { return { bn: bn, en: en, ar: ar }; }
   var RM = function () { return matchMedia("(prefers-reduced-motion: reduce)").matches; };
+  var SMALL = function () { return innerWidth < 820 || (navigator.connection && navigator.connection.saveData); };
+  var IDLE = 1400; // ms after the visitor's last scroll before the film carries on by itself
+  var REAL = T("আর্কিটেক্টের নকশা", "Architect's design", "تصميم المعماري"), CONCEPT = T("ধারণাচিত্র · চূড়ান্ত নকশা নয়", "Concept · not the final design", "تصور مبدئي · ليس التصميم النهائي");
 
+  // chapter times are in seconds of the film
   var FILMS = {
     flight: {
-      path: "files/flight/", count: 500, vh: 1100,
-      tag: { bn: "৩ডি মাস্টারপ্ল্যান · নিউ ঢাকা সিটি", en: "3D master plan · New Dhaka City", ar: "المخطط ثلاثي الأبعاد · نيو دكا سيتي" },
+      kind: "video", src: { d: "files/film/campus-d.mp4", m: "files/film/campus-m.mp4" }, poster: { d: "files/film/poster-d.webp", m: "files/film/poster-m.webp" },
+      dur: 133.2, vh: 760, tag: T("৩ডি মাস্টারপ্ল্যান · নিউ ঢাকা সিটি", "3D master plan · New Dhaka City", "المخطط ثلاثي الأبعاد · نيو دكا سيتي"),
       ch: [
-        { f: 0, t: 44, intro: true, eb: { bn: "ভার্চুয়াল ট্যুর", en: "Virtual tour", ar: "جولة افتراضية" }, h: { bn: "ইমাম বুখারী ট্রাস্ট ক্যাম্পাস", en: "The Imam Bukhari Trust campus", ar: "حرم وقف الإمام البخاري" }, p: { bn: "নিউ ঢাকা সিটিতে, ঢাকা–মাওয়া এক্সপ্রেসওয়ের পাশে গড়ে উঠছে একটি পূর্ণাঙ্গ ইসলামী শিক্ষা ও দাওয়াহ ক্যাম্পাস। স্ক্রল করে ঘুরে দেখুন।", en: "A complete campus for Islamic learning and dawah is rising in New Dhaka City, beside the Dhaka–Mawa Expressway. Scroll to fly through it.", ar: "يُشيَّد حرم متكامل للتعليم الإسلامي والدعوة في نيو دكا سيتي بجوار طريق دكا–ماوا السريع. مرّر للتجوّل فيه." } },
-        { f: 48, t: 92, n: { bn: "নির্মাণ", en: "Construction", ar: "البناء" }, h: { bn: "নির্মাণকাজ এগিয়ে চলছে", en: "Construction is under way", ar: "البناء جارٍ" }, p: { bn: "মাসজিদ ও একাডেমিক ভবনের কাঠামো একে একে উঠছে, প্রতিটি তলা দাতাদের সাদাকায়।", en: "The masjid and academic frames are rising floor by floor, each one funded by donors' sadaqah.", ar: "يرتفع هيكل المسجد والمبنى الأكاديمي طابقًا بعد طابق بصدقات المتبرعين." } },
-        { f: 95, t: 128, n: { bn: "মাসজিদ", en: "Masjid", ar: "المسجد" }, h: { bn: "ইমাম বুখারী জামে মাসজিদ", en: "Imam Bukhari Jame Masjid", ar: "جامع الإمام البخاري" }, p: { bn: "৬ তলা মাসজিদ কমপ্লেক্স: নামাজ, হিফয, লাইব্রেরি ও সেমিনারের কেন্দ্র।", en: "A six-storey masjid complex for prayer, hifz, a library and seminars.", ar: "مجمع مسجد من ستة طوابق للصلاة والتحفيظ والمكتبة والندوات." } },
-        { f: 132, t: 200, n: { bn: "একাডেমিক", en: "Academic", ar: "الأكاديمي" }, h: { bn: "আইবিটি একাডেমিক কমপ্লেক্স", en: "IBT Academic Complex", ar: "المجمع الأكاديمي" }, p: { bn: "১০ তলা ভবন: কুল্লিয়াতুল কুরআন, শ্রেণিকক্ষ, লেকচার থিয়েটার ও গবেষণা।", en: "Ten storeys for Kulliyatul Quran, classrooms, a lecture theatre and research.", ar: "عشرة طوابق لكلية القرآن والفصول وقاعة المحاضرات والبحث." } },
-        { f: 206, t: 300, n: { bn: "প্রতিষ্ঠান", en: "Institutions", ar: "المؤسسات" }, h: { bn: "আরও ১২টি প্রতিষ্ঠান", en: "Twelve more institutions", ar: "اثنتا عشرة مؤسسة أخرى" }, p: { bn: "তাইবাহ টাওয়ার, দুটি ইসলামিক স্কুল, টিচার্স ট্রেনিং ইনস্টিটিউট, গবেষণা কেন্দ্র, ইসলামিক মিউজিয়াম, হোস্টেল ও ক্লাব।", en: "Taibah Tower, two Islamic schools, a teachers' training institute, a research centre, an Islamic museum, hostels and a club.", ar: "برج طيبة ومدرستان إسلاميتان ومعهد تدريب المعلمين ومركز بحث ومتحف إسلامي وسكن ونادٍ." } },
-        { f: 305, t: 352, n: { bn: "মাস্টারপ্ল্যান", en: "Master plan", ar: "المخطط" }, h: { bn: "১৪টি ভবনের পূর্ণ মাস্টারপ্ল্যান", en: "A master plan of fourteen buildings", ar: "مخطط من أربعة عشر مبنى" }, p: { bn: "খেলার মাঠ, সবুজ চত্বর আর নদীর পাড় ঘিরে একটি জ্ঞানভিত্তিক মুসলিম কমিউনিটি।", en: "A knowledge-centred Muslim community around a playing field, green courts and the riverside.", ar: "مجتمع مسلم قائم على العلم حول ملعب وساحات خضراء وضفة النهر." } },
-        { f: 360, t: 499, end: true, n: { bn: "অংশ নিন", en: "Take part", ar: "شارك" }, h: { bn: "এই নির্মাণে আপনিও অংশ নিন", en: "Be part of this build", ar: "كن جزءًا من هذا البناء" }, p: { bn: "প্রতিটি ইট, প্রতিটি তলা একটি সাদাকায়ে জারিয়া।", en: "Every brick and every floor is a sadaqah jariyah.", ar: "كل لبنة وكل طابق صدقة جارية." } }
+        { a: 0, b: 6.4, intro: true, eb: T("ভার্চুয়াল ট্যুর", "Virtual tour", "جولة افتراضية"), h: T("ইমাম বুখারী ট্রাস্ট ক্যাম্পাস", "The Imam Bukhari Trust campus", "حرم وقف الإمام البخاري"), p: T("নিউ ঢাকা সিটিতে, ঢাকা–মাওয়া এক্সপ্রেসওয়ের পাশে গড়ে উঠছে একটি পূর্ণাঙ্গ ইসলামী শিক্ষা ও দাওয়াহ ক্যাম্পাস।", "A complete campus for Islamic learning and dawah is rising in New Dhaka City, beside the Dhaka–Mawa Expressway.", "يُشيَّد حرم متكامل للتعليم الإسلامي والدعوة في نيو دكا سيتي بجوار طريق دكا–ماوا السريع.") },
+        { a: 7, b: 21.6, n: T("নির্মাণ", "Construction", "البناء"), h: T("নির্মাণকাজ এগিয়ে চলছে", "Construction is under way", "البناء جارٍ"), p: T("মাসজিদ ও একাডেমিক ভবনের কাঠামো একে একে উঠছে, প্রতিটি তলা দাতাদের সাদাকায়।", "The masjid and academic frames are rising floor by floor, each one funded by donors' sadaqah.", "يرتفع هيكل المسجد والمبنى الأكاديمي طابقًا بعد طابق بصدقات المتبرعين.") },
+        { a: 22.2, b: 28.8, n: T("মাসজিদ", "Masjid", "المسجد"), h: T("ইমাম বুখারী জামে মাসজিদ", "Imam Bukhari Jame Masjid", "جامع الإمام البخاري"), p: T("৬ তলা মাসজিদ কমপ্লেক্স: সালাত, হিফয, লাইব্রেরি ও সেমিনারের কেন্দ্র।", "A six-storey masjid complex for prayer, hifz, a library and seminars.", "مجمع مسجد من ستة طوابق للصلاة والتحفيظ والمكتبة والندوات.") },
+        { a: 29.2, b: 46, n: T("একাডেমিক", "Academic", "الأكاديمي"), h: T("আইবিটি একাডেমিক কমপ্লেক্স", "IBT Academic Complex", "المجمع الأكاديمي"), p: T("১০ তলা ভবন: কুল্লিয়াতুল কুরআন, শ্রেণিকক্ষ, লেকচার থিয়েটার ও গবেষণা।", "Ten storeys for Kulliyatul Quran, classrooms, a lecture theatre and research.", "عشرة طوابق لكلية القرآن والفصول وقاعة المحاضرات والبحث.") },
+        { a: 47.6, b: 56.4, n: T("তাইবাহ টাওয়ার", "Taibah Tower", "برج طيبة"), h: T("তাইবাহ একাডেমি টাওয়ার ও শিক্ষক ডরমিটরি", "Taibah Academy Tower and the teachers' dormitory", "برج أكاديمية طيبة وسكن المعلمين"), p: T("তাইবাহ একাডেমি, প্রকাশনা ও শিক্ষকদের আবাসন একই ক্যাম্পাসে।", "Taibah Academy, publishing and housing for teachers on the same campus.", "أكاديمية طيبة والنشر وسكن المعلمين في الحرم نفسه.") },
+        { a: 57, b: 72.8, n: T("প্রতিষ্ঠান", "Institutions", "المؤسسات"), h: T("স্কুল, মিউজিয়াম, গবেষণা ও হোস্টেল", "Schools, a museum, research and hostels", "مدارس ومتحف وبحث وسكن"), p: T("দুটি ইসলামিক স্কুল, টিচার্স ট্রেনিং ইনস্টিটিউট, বৈজ্ঞানিক গবেষণা কেন্দ্র, ইসলামিক মিউজিয়াম ও ছাত্র হোস্টেল।", "Two Islamic schools, a teachers' training institute, a scientific research centre, an Islamic museum and a boys' hostel.", "مدرستان إسلاميتان ومعهد تدريب المعلمين ومركز بحث علمي ومتحف إسلامي وسكن الطلاب.") },
+        { a: 73.4, b: 84, n: T("মাস্টারপ্ল্যান", "Master plan", "المخطط"), h: T("১৪টি ভবনের পূর্ণ মাস্টারপ্ল্যান", "A master plan of fourteen buildings", "مخطط من أربعة عشر مبنى"), p: T("খেলার মাঠ, সবুজ চত্বর আর নদীর পাড় ঘিরে একটি জ্ঞানভিত্তিক মুসলিম কমিউনিটি।", "A knowledge-centred Muslim community around a playing field, green courts and the riverside.", "مجتمع مسلم قائم على العلم حول ملعب وساحات خضراء وضفة النهر.") },
+        { a: 85, b: 118.4, n: T("ক্যাম্পাসের হৃদয়", "The heart", "القلب"), h: T("মাসজিদ ও একাডেমিক কমপ্লেক্স, পাশাপাশি", "The masjid and the academic complex, side by side", "المسجد والمجمع الأكاديمي جنبًا إلى جنب"), p: T("সামনে খোলা মাঠ, মাঝখানে মাসজিদ: ক্যাম্পাসের প্রতিটি পথ এসে মেলে এখানে।", "An open field in front and the masjid at the centre: every path on campus meets here.", "ملعب مفتوح أمامه والمسجد في الوسط: كل طرق الحرم تلتقي هنا.") },
+        { a: 119.6, b: 133.2, end: true, n: T("রাতের ক্যাম্পাস", "By night", "ليلًا"), h: T("এই নির্মাণে আপনিও অংশ নিন", "Be part of this build", "كن جزءًا من هذا البناء"), p: T("প্রতিটি ইট, প্রতিটি তলা একটি সাদাকায়ে জারিয়া।", "Every brick and every floor is a sadaqah jariyah.", "كل لبنة وكل طابق صدقة جارية.") }
       ]
     },
     inside: {
-      path: "files/inside/", count: 256, vh: 620,
-      tag: { bn: "ধারণাচিত্র · চূড়ান্ত নকশা নয়", en: "Concept · not the final design", ar: "تصور مبدئي · ليس التصميم النهائي" },
+      kind: "slides", per: 4.5, vh: 0, tag: CONCEPT,
       ch: [
-        { f: 0, t: 40, n: { bn: "লাইব্রেরি", en: "Library", ar: "المكتبة" }, h: { bn: "লাইব্রেরি", en: "Library", ar: "المكتبة" }, p: { bn: "শান্ত পাঠকক্ষ, হাজারো কিতাব আর গবেষণার টেবিল।", en: "Quiet reading rooms, thousands of books and research tables.", ar: "قاعات قراءة هادئة وآلاف الكتب وطاولات البحث." } },
-        { f: 44, t: 84, n: { bn: "শ্রেণিকক্ষ", en: "Classroom", ar: "الفصل" }, h: { bn: "আধুনিক শ্রেণিকক্ষ", en: "Modern classrooms", ar: "فصول حديثة" }, p: { bn: "আলো-বাতাসপূর্ণ ক্লাস, যেখানে দ্বীনি ও আধুনিক শিক্ষা একসাথে।", en: "Bright classrooms where Islamic and modern learning meet.", ar: "فصول مشرقة يلتقي فيها العلم الشرعي والحديث." } },
-        { f: 88, t: 128, n: { bn: "হিফয", en: "Hifz", ar: "التحفيظ" }, h: { bn: "হিফয হালাকা", en: "Hifz halaqa", ar: "حلقة التحفيظ" }, p: { bn: "কুরআন মুখস্থ করার জন্য নিবেদিত হালাকা কক্ষ।", en: "Halaqa rooms dedicated to memorising the Qur'an.", ar: "قاعات حلقات مخصصة لحفظ القرآن." } },
-        { f: 132, t: 172, n: { bn: "ল্যাব", en: "Lab", ar: "المختبر" }, h: { bn: "বিজ্ঞান ল্যাব", en: "Science lab", ar: "مختبر العلوم" }, p: { bn: "হাতে-কলমে বিজ্ঞান শেখা ও গবেষণার জায়গা।", en: "A place for hands-on science and research.", ar: "مكان لتعلّم العلوم عمليًا والبحث." } },
-        { f: 176, t: 216, n: { bn: "আইটি ল্যাব", en: "IT lab", ar: "مختبر الحاسوب" }, h: { bn: "আইটি ল্যাব", en: "IT lab", ar: "مختبر الحاسوب" }, p: { bn: "ডিজিটাল দাওয়াহ ও প্রযুক্তি শিক্ষার কেন্দ্র।", en: "A centre for digital dawah and technology skills.", ar: "مركز للدعوة الرقمية ومهارات التقنية." } },
-        { f: 220, t: 255, end: true, n: { bn: "লাউঞ্জ", en: "Lounge", ar: "الاستراحة" }, h: { bn: "অতিথি লাউঞ্জ", en: "Guest lounge", ar: "صالة الضيوف" }, p: { bn: "আলেম, অতিথি ও অভিভাবকদের জন্য প্রশান্ত বসার জায়গা।", en: "A calm space for scholars, guests and parents.", ar: "مكان هادئ للعلماء والضيوف وأولياء الأمور." } }
+        { img: "int-masjid-prayer", real: 1, n: T("সালাতের হল", "Prayer hall", "قاعة الصلاة"), h: T("মাসজিদের সালাতের মূল হল", "The masjid's main prayer hall", "قاعة الصلاة الرئيسية"), p: T("জামাতে সালাত, জুমা ও আলোচনার জন্য প্রশস্ত ও আলো-ঝলমলে হল।", "A wide, light-filled hall for congregational prayer, Jumu'ah and talks.", "قاعة واسعة مضيئة لصلاة الجماعة والجمعة والدروس.") },
+        { img: "int-masjid-mehrab", real: 1, n: T("মেহরাব", "Mihrab", "المحراب"), h: T("মেহরাব ও মিম্বার", "The mihrab and minbar", "المحراب والمنبر"), p: T("কিবলার দেয়ালে জালি নকশার মেহরাব।", "A jali-patterned mihrab on the qibla wall.", "محراب بنقوش المشربية على جدار القبلة.") },
+        { img: "int-masjid-library-3", real: 1, n: T("লাইব্রেরি", "Library", "المكتبة"), h: T("ইমাম বুখারী কেন্দ্রীয় লাইব্রেরি", "Imam Bukhari Central Library", "مكتبة الإمام البخاري المركزية"), p: T("হাদীস, তাফসীর, ফিকহ ও গবেষণার হাজারো কিতাব।", "Thousands of books on hadith, tafsir, fiqh and research.", "آلاف الكتب في الحديث والتفسير والفقه والبحث.") },
+        { img: "int-masjid-seminar", real: 1, n: T("সেমিনার", "Seminar", "الندوات"), h: T("দাওয়াহ ও রিসার্চ সেন্টার", "Dawah & Research Centre", "مركز الدعوة والبحث"), p: T("সেমিনার, কর্মশালা ও প্রশিক্ষণের কক্ষ।", "Rooms for seminars, workshops and training.", "قاعات للندوات وورش العمل والتدريب.") },
+        { img: "rnd-hifz", n: T("হিফয", "Hifz", "التحفيظ"), h: T("তাহফিযুল কুরআন হালাকা", "Tahfiz halaqa", "حلقة التحفيظ"), p: T("রেহাল, কুশন আর শিক্ষকের আসন: কুরআন মুখস্থ করার নিবেদিত কক্ষ।", "Rehals, cushions and the teacher's seat: rooms devoted to memorising the Qur'an.", "حوامل المصاحف والوسائد ومجلس المعلم: قاعات مخصصة لحفظ القرآن.") },
+        { img: "rnd-maktab", n: T("মক্তব", "Maktab", "الكتّاب"), h: T("শিশুদের মক্তব", "The children's maktab", "كتّاب الأطفال"), p: T("সকাল-সন্ধ্যায় কুরআন ও দ্বীনের প্রাথমিক পাঠ।", "Morning and evening classes in the Qur'an and the basics of the deen.", "دروس صباحية ومسائية في القرآن وأساسيات الدين.") },
+        { img: "rnd-classroom", n: T("মাদরাসার ক্লাস", "Madrasa class", "فصل المدرسة"), h: T("মাদরাসার শ্রেণিকক্ষ", "A madrasa classroom", "فصل في المدرسة"), p: T("ইট, জালি আর প্রাকৃতিক আলো: পড়াশোনার শান্ত পরিবেশ।", "Brick, jali screens and daylight: a calm place to study.", "الطوب والمشربيات وضوء النهار: مكان هادئ للدراسة.") },
+        { img: "int-acad-classroom", real: 1, n: T("শ্রেণিকক্ষ", "Classroom", "الفصل"), h: T("একাডেমিক কমপ্লেক্সের শ্রেণিকক্ষ", "Academic complex classroom", "فصل في المجمع الأكاديمي"), p: T("কুল্লিয়াতুল কুরআন ও মডেল মাদরাসার আলো-বাতাসপূর্ণ ক্লাস।", "Bright, airy classes for Kulliyatul Quran and the model madrasa.", "فصول مشرقة لكلية القرآن والمدرسة النموذجية.") },
+        { img: "int-acad-hall", real: 1, n: T("হল", "Hall", "القاعة"), h: T("মাল্টিপারপাস হল", "Multipurpose hall", "قاعة متعددة الأغراض"), p: T("সমাবর্তন, সেমিনার ও অভিভাবক সভার জন্য।", "For graduations, seminars and parents' meetings.", "للتخرج والندوات ولقاءات أولياء الأمور.") },
+        { img: "rnd-lecture", n: T("লেকচার থিয়েটার", "Lecture theatre", "قاعة المحاضرات"), h: T("লেকচার থিয়েটার", "Lecture theatre", "قاعة المحاضرات"), p: T("বড় পরিসরে দারস, সেমিনার ও কনফারেন্স।", "Lectures, seminars and conferences at scale.", "دروس وندوات ومؤتمرات واسعة.") },
+        { img: "rnd-lab", n: T("বিজ্ঞান ল্যাব", "Science lab", "مختبر العلوم"), h: T("বিজ্ঞান ল্যাব", "Science lab", "مختبر العلوم"), p: T("হাতে-কলমে বিজ্ঞান শেখা ও গবেষণার জায়গা।", "A place for hands-on science and research.", "مكان لتعلّم العلوم عمليًا والبحث.") },
+        { img: "rnd-itlab", n: T("আইটি ল্যাব", "IT lab", "مختبر الحاسوب"), h: T("আইটি ল্যাব", "IT lab", "مختبر الحاسوب"), p: T("ডিজিটাল দাওয়াহ ও প্রযুক্তি শিক্ষার কেন্দ্র।", "A centre for digital dawah and technology skills.", "مركز للدعوة الرقمية ومهارات التقنية.") },
+        { img: "int-acad-display", real: 1, n: T("প্রদর্শনী", "Exhibition", "المعرض"), h: T("প্রদর্শনী গ্যালারি", "Exhibition gallery", "قاعة العرض"), p: T("কাচের শোকেসে শিক্ষার্থীদের কাজ ও ইসলামী ঐতিহ্য।", "Glass cases for students' work and Islamic heritage.", "خزائن زجاجية لأعمال الطلاب والتراث الإسلامي.") },
+        { img: "rnd-museum", n: T("মিউজিয়াম", "Museum", "المتحف"), h: T("ইসলামিক মিউজিয়াম", "The Islamic museum", "المتحف الإسلامي"), p: T("পাণ্ডুলিপি, ইতিহাস ও ইসলামী সভ্যতার প্রদর্শনী।", "Manuscripts, history and the story of Islamic civilisation.", "مخطوطات وتاريخ وقصة الحضارة الإسلامية.") },
+        { img: "rnd-studio", n: T("স্টুডিও", "Studio", "الاستوديو"), h: T("আইবিটি ডিজিটাল স্টুডিও", "IBT Digital Studio", "الاستوديو الرقمي"), p: T("আলোচনা, পডকাস্ট ও অনলাইন কোর্স রেকর্ডিং।", "Recording talks, podcasts and online courses.", "تسجيل الدروس والبودكاست والدورات.") },
+        { img: "int-acad-meeting", real: 1, n: T("সভাকক্ষ", "Board room", "قاعة الاجتماعات"), h: T("সভাকক্ষ", "Board room", "قاعة الاجتماعات"), p: T("পরিচালনা পরিষদ ও শিক্ষকদের বৈঠকের কক্ষ।", "For the governing body and staff meetings.", "لمجلس الإدارة واجتماعات المعلمين.") },
+        { img: "int-acad-teachers", real: 1, n: T("শিক্ষক কক্ষ", "Teachers' room", "غرفة المعلمين"), h: T("শিক্ষকদের কক্ষ", "Teachers' room", "غرفة المعلمين"), p: T("প্রস্তুতি, গবেষণা ও পরামর্শের জায়গা।", "A place to prepare, research and advise.", "مكان للتحضير والبحث والإرشاد.") },
+        { img: "int-acad-dining", real: 1, n: T("ডাইনিং", "Dining", "المطعم"), h: T("শিক্ষার্থীদের ডাইনিং হল", "Students' dining hall", "مطعم الطلاب"), p: T("একসাথে খাওয়া, একসাথে বেড়ে ওঠা।", "Eating together, growing together.", "نأكل معًا وننمو معًا.") },
+        { img: "rnd-dining", n: T("হোস্টেল ডাইনিং", "Hostel dining", "مطعم السكن"), h: T("হোস্টেলের ডাইনিং", "The hostel dining hall", "مطعم السكن"), p: T("আবাসিক শিক্ষার্থীদের জন্য তিন বেলার খাবার।", "Three meals a day for resident students.", "ثلاث وجبات يوميًا للطلاب المقيمين.") },
+        { img: "rnd-dorm", n: T("হোস্টেল", "Hostel", "السكن"), h: T("হোস্টেলের রুম", "A hostel room", "غرفة في السكن"), p: T("দূর থেকে আসা শিক্ষার্থীদের নিরাপদ ও পরিচ্ছন্ন আবাসন।", "Safe, tidy housing for students from far away.", "سكن آمن ونظيف للطلاب القادمين من بعيد.") },
+        { img: "rnd-youth", n: T("যুব কার্যক্রম", "Youth", "الشباب"), h: T("যুব কার্যক্রম হল", "Youth activity hall", "قاعة أنشطة الشباب"), p: T("খেলাধুলা ও তরুণদের ইসলামিক ক্লাব।", "Sport and an Islamic club for young people.", "الرياضة ونادٍ إسلامي للشباب.") },
+        { img: "int-acad-reception", real: 1, n: T("অভ্যর্থনা", "Reception", "الاستقبال"), h: T("অভ্যর্থনা ও লবি", "Reception and lobby", "الاستقبال والردهة"), p: T("অতিথি ও অভিভাবকদের প্রথম স্বাগত।", "The first welcome for guests and parents.", "أول ترحيب بالضيوف وأولياء الأمور.") },
+        { img: "int-acad-lounge", real: 1, end: true, n: T("লাউঞ্জ", "Lounge", "الاستراحة"), h: T("অতিথি লাউঞ্জ", "Guest lounge", "صالة الضيوف"), p: T("আলেম, অতিথি ও অভিভাবকদের জন্য প্রশান্ত বসার জায়গা।", "A calm space for scholars, guests and parents.", "مكان هادئ للعلماء والضيوف وأولياء الأمور.") }
       ]
     }
   };
+  (function () { var F = FILMS.inside; F.ch.forEach(function (c, i) { c.a = i * F.per; c.b = (i + 1) * F.per; }); F.dur = F.ch.length * F.per; F.vh = F.ch.length * 38 + 100; })();
 
   function chHTML(id, F) {
     return F.ch.map(function (c, i) {
       var cta = "";
-      if (c.intro) cta = '<div class="sf-cue"><span></span>' + L({ bn: "স্ক্রল করুন", en: "Scroll", ar: "مرّر" }) + "</div>";
+      if (c.intro) cta = '<div class="sf-cue"><span></span>' + L({ bn: "নিজে চলছে · স্ক্রল করলে দ্রুত এগোবে", en: "Playing · scroll to move faster", ar: "يعمل تلقائيًا · مرّر للإسراع" }) + "</div>";
       if (c.end && id === "flight") cta = '<div class="sf-act"><button type="button" class="btn gold" data-give="mosque" data-label="' + esc(L({ bn: "মাসজিদ ও ক্যাম্পাস নির্মাণ", en: "Masjid and campus construction", ar: "بناء المسجد والحرم" })) + '">' + h.icon("heart") + L({ bn: "নির্মাণে দান করুন", en: "Give to the build", ar: "تبرّع للبناء" }) + '</button><a class="btn on-dark" href="#tour" data-sf-go="inside">' + L({ bn: "ভেতরে চলুন", en: "Step inside", ar: "ادخل" }) + h.ARROW + "</a></div>";
       if (c.end && id === "inside") cta = '<div class="sf-act"><a class="btn gold" href="#tour" data-sf-go="explore">' + L({ bn: "প্রতিটি ভবন আলাদা করে দেখুন", en: "Explore each building", ar: "استكشف كل مبنى" }) + h.ARROW + "</a></div>";
-      return '<div class="sf-ch' + (c.intro ? " sf-intro" : "") + '" data-i="' + i + '">' + (c.eb ? '<span class="sf-eb">' + esc(L(c.eb)) + "</span>" : '<span class="sf-eb">' + d3(i).slice(1) + " · " + esc(L(c.n)) + "</span>") +
+      var num = String(i + 1); if (num.length < 2) num = "0" + num;
+      return '<div class="sf-ch' + (c.intro ? " sf-intro" : "") + '" data-i="' + i + '">' + '<span class="sf-eb">' + (c.eb ? esc(L(c.eb)) : num + " · " + esc(L(c.n))) + "</span>" +
         (c.intro ? "<h1>" : "<h2>") + esc(L(c.h)) + (c.intro ? "</h1>" : "</h2>") + "<p>" + esc(L(c.p)) + "</p>" + cta + "</div>";
     }).join("");
   }
@@ -51,17 +77,22 @@
       return '<button type="button" data-sf-ch="' + i + '"><i></i><span>' + esc(L(c.n || c.eb)) + "</span></button>";
     }).join("") + "</nav>";
   }
+  function mediaHTML(id, F) {
+    if (F.kind === "video") return '<video class="sf-v" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>';
+    return '<div class="sf-ss" aria-hidden="true">' + F.ch.map(function (c, i) { return '<img class="sf-s" data-i="' + i + '" alt="" decoding="async">'; }).join("") + "</div>";
+  }
   IBT.filmHTML = function () {
     var out = "";
     ["flight", "inside"].forEach(function (id) {
       var F = FILMS[id];
-      out += '<section class="sf" id="sf-' + id + '" data-sf="' + id + '" style="--sfh:' + F.vh + 'vh"><div class="sf-stage">' +
-        '<canvas class="sf-cv" aria-hidden="true"></canvas><div class="sf-shade"></div>' +
-        '<span class="sf-tag">' + h.icon("cube") + esc(L(F.tag)) + "</span>" +
+      out += '<section class="sf sf-' + F.kind + '" id="sf-' + id + '" data-sf="' + id + '" style="--sfh:' + F.vh + 'vh"><div class="sf-stage">' +
+        mediaHTML(id, F) + '<div class="sf-shade"></div>' +
+        '<span class="sf-tag">' + h.icon(id === "flight" ? "cube" : "info") + "<b>" + esc(L(F.tag)) + "</b></span>" +
         (id === "inside" ? '<div class="sf-head"><span class="eyebrow">' + L({ bn: "ভেতরে", en: "Inside", ar: "من الداخل" }) + "</span></div>" : "") +
         '<div class="sf-chs">' + chHTML(id, F) + "</div>" + railHTML(F) +
         '<div class="sf-bar"><i></i></div>' +
-        '<button type="button" class="sf-play" data-sf-play aria-label="' + esc(L({ bn: "নিজে চলুক", en: "Auto-play", ar: "تشغيل تلقائي" })) + '">' + h.icon("play") + "<span>" + L({ bn: "নিজে চলুক", en: "Auto-play", ar: "تشغيل تلقائي" }) + "</span></button>" +
+        '<div class="sf-ctl"><button type="button" class="sf-play" data-sf-play></button>' +
+        '<a class="sf-skip" href="#tour" data-sf-go="explore">' + L({ bn: "এড়িয়ে যান", en: "Skip", ar: "تخطَّ" }) + "</a></div>" +
         '<div class="sf-load"><i></i></div>' +
         "</div></section>";
     });
@@ -69,107 +100,136 @@
   };
 
   /* ---------- engine ---------- */
-  var live = [], raf = 0, auto = null;
+  var live = [], raf = 0, AUTO = true, lastUser = 0, tween = null, lastNow = 0;
+  function I(n) { return h.img("img/" + n + ".webp"); }
   function mount(sec) {
-    var id = sec.getAttribute("data-sf"), F = FILMS[id], cv = sec.querySelector(".sf-cv"), cx = cv.getContext("2d");
-    var small = innerWidth < 820 || (navigator.connection && navigator.connection.saveData);
-    var base = F.path + (small ? "m/" : "d/"), imgs = new Array(F.count), loaded = 0;
-    var S = { sec: sec, F: F, cv: cv, cx: cx, imgs: imgs, cur: 0, drawn: -1, chs: [].slice.call(sec.querySelectorAll(".sf-ch")), rail: [].slice.call(sec.querySelectorAll("[data-sf-ch]")), bar: sec.querySelector(".sf-bar i"), load: sec.querySelector(".sf-load") };
-    function size() { var r = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, hh = cv.clientHeight; cv.width = Math.round(w * r); cv.height = Math.round(hh * r); S.drawn = -1; }
-    S.size = size; size();
-    // progressive loading: coarse frames first so scrubbing works at once, then fill in
-    var order = [], seen = {};
-    [32, 8, 2, 1].forEach(function (st) { for (var i = 0; i < F.count; i += st) if (!seen[i]) { seen[i] = 1; order.push(i); } });
-    var q = 0, active = 0;
-    function next() {
-      while (active < 6 && q < order.length) {
-        (function (i) {
-          var im = new Image(); active++;
-          im.onload = function () { imgs[i] = im; loaded++; active--; if (S.load) S.load.firstChild.style.width = (loaded / F.count * 100) + "%"; if (loaded === F.count && S.load) S.load.classList.add("done"); S.drawn = -1; next(); };
-          im.onerror = function () { active--; next(); };
-          im.decoding = "async"; im.src = base + d3(i) + ".webp";
-        })(order[q++]);
-      }
+    var id = sec.getAttribute("data-sf"), F = FILMS[id];
+    var S = { id: id, sec: sec, F: F, t: 0, shown: -1, slide: -1, chs: [].slice.call(sec.querySelectorAll(".sf-ch")), rail: [].slice.call(sec.querySelectorAll("[data-sf-ch]")), bar: sec.querySelector(".sf-bar i"), load: sec.querySelector(".sf-load"), tag: sec.querySelector(".sf-tag b") };
+    if (F.kind === "video") {
+      var v = S.v = sec.querySelector(".sf-v"), sm = SMALL() ? "m" : "d";
+      v.poster = F.poster[sm]; v.src = F.src[sm]; v.muted = true; v.defaultMuted = true; v.setAttribute("muted", "");
+      v.addEventListener("progress", function () { try { var b = v.buffered; if (b.length && S.load) S.load.firstChild.style.width = (b.end(b.length - 1) / F.dur * 100) + "%"; if (b.length && b.end(b.length - 1) >= F.dur - 0.5) S.load.classList.add("done"); } catch (e) { } });
+      v.addEventListener("seeked", function () { if (S.want != null) { var w = S.want; S.want = null; seek(S, w); } });
+    } else {
+      S.imgs = [].slice.call(sec.querySelectorAll(".sf-s"));
+      if (S.load) S.load.classList.add("done");
     }
-    S.start = function () { if (!S.started) { S.started = true; next(); } };
     live.push(S); return S;
   }
-  function nearest(S, i) {
-    if (S.imgs[i]) return S.imgs[i];
-    for (var d = 1; d < 40; d++) { if (S.imgs[i - d]) return S.imgs[i - d]; if (S.imgs[i + d]) return S.imgs[i + d]; }
-    return null;
+  function seek(S, t) {
+    var v = S.v; if (!v || v.readyState < 1) return;
+    if (v.seeking) { S.want = t; return; }
+    if (Math.abs(v.currentTime - t) > 0.03) try { v.currentTime = t; } catch (e) { }
   }
-  function draw(S, i) {
-    var im = nearest(S, i); if (!im) return;
-    var cw = S.cv.width, ch = S.cv.height, ir = im.width / im.height, cr = cw / ch, w, hh;
-    if (cr > ir) { w = cw; hh = cw / ir; } else { hh = ch; w = ch * ir; }
-    S.cx.drawImage(im, (cw - w) / 2, (ch - hh) / 2, w, hh);
+  function geo(S) {
+    var r = S.sec.getBoundingClientRect(), span = Math.max(1, S.sec.offsetHeight - innerHeight);
+    return { r: r, span: span, top: r.top + scrollY, p: Math.max(0, Math.min(1, -r.top / span)), pinned: (r.top <= 2 || (r.top < 260 && scrollY < 260)) && r.bottom >= innerHeight - 2, near: r.bottom > -innerHeight * 0.5 && r.top < innerHeight * 1.5 };
   }
-  function prog(S) {
-    var r = S.sec.getBoundingClientRect(), span = S.sec.offsetHeight - innerHeight;
-    return Math.max(0, Math.min(1, -r.top / Math.max(1, span)));
-  }
-  function tick() {
-    raf = 0; var again = false;
-    live.forEach(function (S) {
-      if (!document.body.contains(S.sec)) return;
-      var r = S.sec.getBoundingClientRect();
-      if (r.bottom < -50 || r.top > innerHeight + 50) return;
-      S.start();
-      var p = prog(S), target = p * (S.F.count - 1);
-      S.cur += RM() ? (target - S.cur) : (target - S.cur) * 0.16;
-      if (Math.abs(target - S.cur) < 0.05) S.cur = target; else again = true;
-      var fi = Math.round(S.cur);
-      if (fi !== S.drawn) { draw(S, fi); S.drawn = fi; }
-      if (S.bar) S.bar.style.width = (p * 100).toFixed(2) + "%";
-      var on = -1;
-      S.F.ch.forEach(function (c, k) {
-        var a = 0, fl = 10;
-        if (fi >= c.f && fi <= c.t) a = Math.min(1, (fi - c.f + 1) / fl, c.end ? 1 : (c.t - fi + 1) / fl);
-        if (c.intro && fi <= c.t) a = Math.min(1, (c.t - fi + 1) / fl);
-        var el = S.chs[k]; el.style.opacity = a.toFixed(3); el.style.transform = "translateY(" + ((1 - a) * 24).toFixed(1) + "px)"; el.classList.toggle("on", a > 0.5);
-        if (fi >= c.f) on = k;
-      });
-      S.rail.forEach(function (b, k) { b.classList.toggle("on", k === on); b.classList.toggle("past", k < on); });
+  function jump(y) { try { scrollTo({ top: y, left: 0, behavior: "instant" }); } catch (e) { scrollTo(0, y); } }
+  function userActive(now) { return now - lastUser < IDLE; }
+
+  function render(S, t) {
+    var F = S.F, fade = F.kind === "video" ? 0.6 : 0.45, on = -1;
+    F.ch.forEach(function (c, k) {
+      var a = 0;
+      if (t >= c.a && t <= c.b) a = Math.min(1, c.intro ? 1 : (t - c.a) / fade, c.end ? 1 : (c.b - t) / fade);
+      if (c.intro && t < c.b) a = Math.min(1, (c.b - t) / fade);
+      var el = S.chs[k]; el.style.opacity = a.toFixed(3); el.style.transform = "translateY(" + ((1 - a) * 22).toFixed(1) + "px)"; el.classList.toggle("on", a > 0.5);
+      if (t >= c.a - 0.01) on = k;
     });
-    if (again) raf = requestAnimationFrame(tick);
+    S.rail.forEach(function (b, k) { b.classList.toggle("on", k === on); b.classList.toggle("past", k < on); });
+    if (S.bar) S.bar.style.width = (t / F.dur * 100).toFixed(2) + "%";
+    if (F.kind === "slides") {
+      var i = Math.max(0, Math.min(F.ch.length - 1, Math.floor(t / F.per)));
+      if (i !== S.slide) { S.slide = i; if (S.tag) S.tag.textContent = L(F.ch[i].real ? REAL : CONCEPT); S.sec.classList.toggle("is-real", !!F.ch[i].real); }
+      S.imgs.forEach(function (im, k) {
+        if (Math.abs(k - i) <= 2 && !im.getAttribute("src")) im.src = I(F.ch[k].img);
+        var u = (t - k * F.per) / F.per, xf = 0.16, a;
+        if (u < -xf || (u > 1 + xf && k < F.ch.length - 1)) a = 0; else if (u < 0) a = (u + xf) / xf; else a = 1;
+        if (k === 0 && u < 0) a = 1;
+        var z = 1.03 + 0.09 * Math.max(0, Math.min(1, (u + xf) / (1 + xf))), dx = (k % 2 ? -1 : 1) * 1.6 * (u - 0.5);
+        im.style.opacity = a.toFixed(3); im.style.zIndex = k; im.style.transform = "scale(" + z.toFixed(4) + ") translate3d(" + dx.toFixed(2) + "%,0,0)";
+      });
+    }
   }
-  function kick() { if (!raf) raf = requestAnimationFrame(tick); }
-  addEventListener("scroll", kick, { passive: true });
-  addEventListener("resize", function () { live.forEach(function (S) { S.size(); }); kick(); });
+
+  function playBtn() {
+    var lab = AUTO ? L({ bn: "থামান", en: "Pause", ar: "إيقاف" }) : L({ bn: "নিজে চলুক", en: "Play", ar: "تشغيل" });
+    live.forEach(function (S) { var b = S.sec.querySelector("[data-sf-play]"); if (b) { b.innerHTML = h.icon(AUTO ? "pause" : "play") + "<span>" + lab + "</span>"; b.setAttribute("aria-label", lab); b.setAttribute("aria-pressed", String(!AUTO)); } });
+    document.documentElement.classList.toggle("sf-auto", AUTO);
+  }
+
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    var dt = Math.min(0.1, Math.max(0, (now - (lastNow || now)) / 1000)); lastNow = now;
+    var user = userActive(Date.now());
+    if (tween) {
+      var k = Math.min(1, (now - tween.t0) / tween.ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      jump(tween.y0 + (tween.y1 - tween.y0) * e);
+      if (k >= 1 || user) tween = null;
+    }
+    live.forEach(function (S, idx) {
+      if (!document.body.contains(S.sec)) return;
+      var g = geo(S), F = S.F, v = S.v;
+      if (!g.near) { if (v && !v.paused) v.pause(); return; }
+      var driving = AUTO && !user && !tween && g.pinned && !RM();
+      if (driving) {
+        if (v) {
+          if (v.ended || v.currentTime >= F.dur - 0.08) S.t = F.dur;
+          else { if (v.paused && v.readyState >= 2) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { AUTO = false; playBtn(); }); } S.t = v.currentTime; }
+        } else S.t = Math.min(F.dur, S.t + dt);
+        jump(g.top + g.span * (S.t / F.dur));
+        if (S.t >= F.dur - 0.05 && !S.done) {
+          S.done = true;
+          var nx = live[idx + 1];
+          if (nx && document.body.contains(nx.sec)) setTimeout(function () { if (AUTO && !userActive(Date.now())) { var gy = geo(nx).top; tween = { t0: performance.now(), ms: 1600, y0: scrollY, y1: gy }; nx.t = 0; nx.done = false; if (nx.v) try { nx.v.currentTime = 0; } catch (e) { } } }, 1800);
+        }
+      } else {
+        if (v && !v.paused) v.pause();
+        var target = g.p * F.dur;
+        if (g.r.top > 2) target = 0;
+        S.t = v ? target : S.t + (target - S.t) * (RM() ? 1 : 0.2);
+        if (v) seek(S, target);
+        if (S.t < F.dur - 0.5) S.done = false;
+      }
+      render(S, S.t);
+    });
+  }
+  function start() { if (!raf) { lastNow = 0; raf = requestAnimationFrame(loop); } }
+  function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; live.forEach(function (S) { if (S.v) { S.v.pause(); S.v.removeAttribute("src"); try { S.v.load(); } catch (e) { } } }); live = []; tween = null; }
+
+  function mark() { lastUser = Date.now(); tween = null; }
+  addEventListener("wheel", mark, { passive: true });
+  addEventListener("touchmove", mark, { passive: true });
+  addEventListener("touchstart", mark, { passive: true });
+  addEventListener("keydown", function (e) { if (/^(Arrow|Page|Home|End| $)/.test(e.key) || e.key === " ") mark(); });
+  addEventListener("pointerdown", function (e) { if (e.target === document.documentElement || e.clientX >= document.documentElement.clientWidth) mark(); });
 
   function goCh(sec, i) {
-    var F = FILMS[sec.getAttribute("data-sf")], c = F.ch[i], span = sec.offsetHeight - innerHeight;
-    var y = sec.getBoundingClientRect().top + scrollY + span * ((c.f + (c.intro ? 0 : 6)) / (F.count - 1));
-    scrollTo({ top: y, behavior: RM() ? "auto" : "smooth" });
+    var S = null; live.forEach(function (x) { if (x.sec === sec) S = x; }); if (!S) return;
+    var c = S.F.ch[i], g = geo(S), t = c.intro ? 0 : c.a + 0.05;
+    S.t = t; S.done = false; if (S.v) seek(S, t);
+    lastUser = Date.now() - IDLE + 500; // carry on by itself half a second later
+    jump(g.top + g.span * (t / S.F.dur));
   }
-  function stopAuto() { if (auto) { cancelAnimationFrame(auto.id); auto = null; document.documentElement.classList.remove("sf-auto"); } }
-  function playAuto(sec) {
-    stopAuto();
-    var end = sec.getBoundingClientRect().top + scrollY + sec.offsetHeight - innerHeight, speed = sec.offsetHeight / 60000; // whole section in ~60 s
-    auto = { last: performance.now() }; document.documentElement.classList.add("sf-auto");
-    (function step(t) {
-      if (!auto) return; var dt = t - auto.last; auto.last = t;
-      var y = scrollY + dt * speed * 1;
-      if (y >= end) { scrollTo(0, end); stopAuto(); return; }
-      scrollTo(0, y); auto.id = requestAnimationFrame(step);
-    })(auto.last);
-  }
-  ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (ev) { addEventListener(ev, function (e) { if (auto && !(e.target.closest && e.target.closest("[data-sf-play]"))) stopAuto(); }, { passive: true }); });
-
   document.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("[data-sf-ch],[data-sf-play],[data-sf-go]"); if (!t) return;
-    if (t.hasAttribute("data-sf-ch")) { stopAuto(); goCh(t.closest(".sf"), +t.getAttribute("data-sf-ch")); return; }
-    if (t.hasAttribute("data-sf-play")) { if (auto) stopAuto(); else playAuto(t.closest(".sf")); return; }
-    var go = t.getAttribute("data-sf-go"); e.preventDefault(); stopAuto();
+    if (t.hasAttribute("data-sf-ch")) { goCh(t.closest(".sf"), +t.getAttribute("data-sf-ch")); return; }
+    if (t.hasAttribute("data-sf-play")) { AUTO = !AUTO; if (AUTO) lastUser = 0; playBtn(); return; }
+    var go = t.getAttribute("data-sf-go"); e.preventDefault();
     var el = go === "explore" ? document.querySelector("#main .tour-wrap") : document.getElementById("sf-" + go);
-    if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY - (go === "explore" ? 70 : 0), behavior: RM() ? "auto" : "smooth" });
+    if (!el) return;
+    if (go === "explore") { AUTO = false; playBtn(); }
+    var S = null; live.forEach(function (x) { if (x.sec === el) S = x; }); if (S) { S.t = 0; S.done = false; if (S.v) seek(S, 0); }
+    tween = { t0: performance.now(), ms: 1200, y0: scrollY, y1: el.getBoundingClientRect().top + scrollY - (go === "explore" ? 70 : 0) };
   });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) live.forEach(function (S) { if (S.v) S.v.pause(); }); });
 
   IBT.afterHooks.push(function (route) {
-    stopAuto(); live = [];
+    stop();
     if (route !== "tour") return;
+    AUTO = !RM(); lastUser = 0;
     [].forEach.call(document.querySelectorAll("#main .sf"), mount);
-    kick(); setTimeout(kick, 300);
+    playBtn(); start();
   });
 })();

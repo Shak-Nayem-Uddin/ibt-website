@@ -2582,3 +2582,23 @@ html.r-quran .page-hero .eyebrow{display:none}
   .qb-sum{display:none}
 }
 @media (max-width:560px){.qb-cfg{grid-template-columns:1fr}.qb-juz{flex-basis:78px}.qb-sel .input{font-size:.85rem;padding-inline:8px}}
+
+/* ===== v28 · tour film v3: real video + Ken Burns interiors, auto-play ===== */
+.sf-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#04110f}
+.sf-ss{position:absolute;inset:0;overflow:hidden;background:#04110f}
+.sf-s{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;will-change:opacity,transform;transform-origin:50% 50%}
+.sf-ctl{position:absolute;inset-inline-end:clamp(14px,2.4vw,34px);bottom:22px;z-index:4;display:flex;align-items:center;gap:8px}
+.sf-ctl .sf-play{position:static}
+.sf-skip{display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;font-size:.82rem;font-weight:700;color:#fff;text-decoration:none;background:rgba(4,17,15,.45);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px)}
+.sf-skip:hover,.sf-skip:focus-visible{background:rgba(255,255,255,.16)}
+html.sf-auto .sf-play{background:rgba(4,17,15,.55);color:#fff}
+html:not(.sf-auto) .sf-play{background:#e7c27a;color:#1d1503}
+.sf-tag b{font-weight:700}
+.sf.is-real .sf-tag{background:rgba(22,101,52,.72);border-color:rgba(134,239,172,.4)}
+@media (max-width:820px){.sf-ctl{bottom:86px}.sf-ctl .sf-play{bottom:auto}}
+.sf-ss{z-index:0}
+.sf-ctl{top:100px;bottom:auto}
+.sf-head{display:none}
+@media (max-width:820px){.sf-ctl{top:66px;bottom:auto}.sf-tag{top:112px}}
+.sf-ctl,.sf-tag{top:calc(var(--hdr,64px) + var(--ann,0px) + 12px)}
+@media (max-width:820px){.sf-tag{top:calc(var(--hdr,64px) + var(--ann,0px) + 58px)}}
