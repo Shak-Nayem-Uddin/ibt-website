@@ -227,7 +227,7 @@
   IBT.afterHooks = (IBT.afterHooks || []).concat([function (route) {
     if (!booted) { booted = true; introOut(); } else { clearTimeout(ptTimer); ptTimer = setTimeout(function () { var p = document.getElementById("ptrans"); if (p) p.classList.remove("on"); }, route !== lastRoute ? 420 : 0); }
     lastRoute = route;
-    botShell(); markLive(); document.documentElement.classList.toggle("r-admin", route === "admin");
+    botShell(); markLive(); document.documentElement.classList.toggle("r-admin", route === "admin"); document.documentElement.classList.toggle("r-quran", route === "quran");
     if (route === "media") {
       var anchor = route === "home" ? ($(".donate-band") || {}).closest && $(".donate-band").closest("section") : null;
       var sec = '<section class="section tight"><div class="wrap">' + fbSection() + "</div></section>";

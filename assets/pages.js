@@ -521,7 +521,7 @@
   };
   function qInit() {
     var top = $("#qTop"); if (!top) return;
-    Q.s = qs(); Q.audioMap = {}; Q.page = 0; Q.keys = [];
+    Q.s = qs(); Q.audioMap = {}; Q.page = 0; Q.keys = []; Q.loading = false; Q.gen = (Q.gen || 0) + 1;
     document.documentElement.style.setProperty("--qsize", [1.6, 1.85, 2.1, 2.45, 2.8][Q.s.size] + "rem");
     qget("chapters?language=" + (st.lang === "bn" ? "bn" : st.lang === "ar" ? "ar" : "en")).then(function (d) {
       Q.chapters = d.chapters; drawTop(); loadPart(true);
@@ -529,12 +529,25 @@
   }
   function drawTop() {
     var s = Q.s, top = $("#qTop");
-    top.innerHTML = '<div><label>' + U("surah") + '</label><select class="input" aria-label="' + esc(Uraw("surah")) + '" data-q="surah">' + Q.chapters.map(function (c) { return '<option value="' + c.id + '"' + (s.mode === "surah" && c.id === s.n ? " selected" : "") + ">" + digits(c.id) + ". " + esc(c.name_simple) + " · " + esc(c.translated_name.name) + "</option>"; }).join("") + "</select></div>" +
-      '<div><label>' + U("juz") + '</label><select class="input" aria-label="' + esc(Uraw("juz")) + '" data-q="juz"><option value="">—</option>' + Array.apply(null, Array(30)).map(function (_, i) { return '<option value="' + (i + 1) + '"' + (s.mode === "juz" && s.n === i + 1 ? " selected" : "") + ">" + U("juz") + " " + digits(i + 1) + "</option>"; }).join("") + "</select></div>" +
-      '<div><label>' + U("reciter") + '</label><select class="input" aria-label="' + esc(Uraw("reciter")) + '" data-q="reciter">' + RECITERS.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === s.reciter ? " selected" : "") + ">" + esc(r[1]) + "</option>"; }).join("") + "</select></div>" +
-      '<div><label>' + L({ bn: "বাংলা অনুবাদ", en: "Bangla translation", ar: "الترجمة البنغالية" }) + '</label><select class="input" aria-label="' + esc(L({ bn: "বাংলা অনুবাদ", en: "Bangla translation", ar: "الترجمة البنغالية" })) + '" data-q="trBnId">' + QTR.map(function (r) { return '<option value="' + r[0] + '"' + (s.trBnId === r[0] ? " selected" : "") + ">" + esc(r[1][st.lang] || r[1].bn) + "</option>"; }).join("") + "</select></div>" +
-      '<div><label>' + U("tafsir") + '</label><select class="input" aria-label="' + esc(Uraw("tafsir")) + '" data-q="tafsir">' + QTF.map(function (r) { return '<option value="' + r[0] + '"' + (s.tafsir === r[0] ? " selected" : "") + ">" + esc(r[1][st.lang] || r[1].bn) + "</option>"; }).join("") + "</select></div>" +
-      '<div class="q-acts"><button class="btn primary sm" data-q="play">' + icon("play") + U("play_all") + '</button><button class="toggle" data-q="trBn" aria-pressed="' + !!s.trBn + '">বাংলা</button><button class="toggle" data-q="trEn" aria-pressed="' + !!s.trEn + '">English</button><button class="toggle" data-q="tafAll" aria-pressed="' + !!s.tafAll + '">' + icon("doc") + U(s.tafAll ? "hide_tafsir" : "show_tafsir") + '</button><button class="toggle" data-q="size" aria-label="' + esc(Uraw("font_size")) + '" title="' + esc(Uraw("font_size")) + '">A<small>A</small></button></div>';
+    var LBL = function (txt) { return '<label>' + txt + "</label>"; };
+    var sel = function (k, aria, opts) { return '<select class="input" aria-label="' + esc(aria) + '" data-q="' + k + '">' + opts + "</select>"; };
+    var surahOpts = Q.chapters.map(function (c) { return '<option value="' + c.id + '"' + (s.mode === "surah" && c.id === s.n ? " selected" : "") + ">" + digits(c.id) + ". " + esc(c.name_simple) + " · " + esc(c.translated_name.name) + "</option>"; }).join("");
+    var juzOpts = '<option value="">' + U("juz") + "</option>" + Array.apply(null, Array(30)).map(function (_, i) { return '<option value="' + (i + 1) + '"' + (s.mode === "juz" && s.n === i + 1 ? " selected" : "") + ">" + U("juz") + " " + digits(i + 1) + "</option>"; }).join("");
+    var trName = qName(QTR, s.trBnId), tfName = qName(QTF, s.tafsir), rc = (RECITERS.filter(function (r) { return r[0] === s.reciter; })[0] || [0, ""])[1];
+    var tTr = L({ bn: "বাংলা অনুবাদ", en: "Bangla translation", ar: "الترجمة البنغالية" });
+    top.innerHTML = '<div class="qb-row">' +
+      '<div class="qb-sel qb-surah">' + sel("surah", Uraw("surah"), surahOpts) + "</div>" +
+      '<div class="qb-sel qb-juz">' + sel("juz", Uraw("juz"), juzOpts) + "</div>" +
+      '<button class="btn primary sm qb-play" data-q="play">' + icon("play") + "<span>" + U("play_all") + "</span></button>" +
+      '<div class="qb-tg"><button class="toggle" data-q="trBn" aria-pressed="' + !!s.trBn + '">বাংলা</button><button class="toggle" data-q="trEn" aria-pressed="' + !!s.trEn + '">English</button><button class="toggle" data-q="tafAll" aria-pressed="' + !!s.tafAll + '">' + icon("doc") + "<span>" + U("tafsir") + "</span></button></div>" +
+      '<button class="toggle qb-cfg-btn" data-q="cfg" aria-expanded="' + !!Q.cfg + '" aria-controls="qCfg">' + icon("gear") + "<span>" + L({ bn: "সেটিংস", en: "Settings", ar: "الإعدادات" }) + "</span></button></div>" +
+      '<div class="qb-sum">' + esc(rc) + " · " + esc(trName) + " · " + esc(tfName) + "</div>" +
+      '<div class="qb-cfg" id="qCfg"' + (Q.cfg ? "" : " hidden") + ">" +
+      '<div class="qb-tg2"><button class="toggle" data-q="trBn" aria-pressed="' + !!s.trBn + '">বাংলা</button><button class="toggle" data-q="trEn" aria-pressed="' + !!s.trEn + '">English</button><button class="toggle" data-q="tafAll" aria-pressed="' + !!s.tafAll + '">' + icon("doc") + U(s.tafAll ? "hide_tafsir" : "show_tafsir") + "</button></div>" +
+      "<div>" + LBL(U("reciter")) + sel("reciter", Uraw("reciter"), RECITERS.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === s.reciter ? " selected" : "") + ">" + esc(r[1]) + "</option>"; }).join("")) + "</div>" +
+      "<div>" + LBL(tTr) + sel("trBnId", tTr, QTR.map(function (r) { return '<option value="' + r[0] + '"' + (s.trBnId === r[0] ? " selected" : "") + ">" + esc(r[1][st.lang] || r[1].bn) + "</option>"; }).join("")) + "</div>" +
+      "<div>" + LBL(U("tafsir")) + sel("tafsir", Uraw("tafsir"), QTF.map(function (r) { return '<option value="' + r[0] + '"' + (s.tafsir === r[0] ? " selected" : "") + ">" + esc(r[1][st.lang] || r[1].bn) + "</option>"; }).join("")) + "</div>" +
+      "<div>" + LBL(Uraw("font_size")) + '<button class="toggle qb-size" data-q="size" aria-label="' + esc(Uraw("font_size")) + '">A<small>A</small> <span>' + digits(s.size + 1) + "/৫</span></button></div></div>";
   }
   function loadPart(reset) {
     var s = Q.s; if (Q.loading) return; if (!reset && Q.page >= Q.totalPages) return;
@@ -549,7 +562,9 @@
     }
     $("#qMore").innerHTML = '<div class="spinner"></div>';
     var path = (s.mode === "surah" ? "verses/by_chapter/" : "verses/by_juz/") + s.n + "?words=false&translations=" + s.trBnId + ",20&fields=text_uthmani&per_page=50&page=" + (Q.page + 1);
+    var gen = Q.gen;
     qget(path).then(function (d) {
+      if (gen !== Q.gen || !body.isConnected) return;
       Q.page = d.pagination.current_page; Q.totalPages = d.pagination.total_pages;
       body.insertAdjacentHTML("beforeend", d.verses.map(ayahHtml).join(""));
       d.verses.forEach(function (v) { Q.keys.push(v.verse_key); });
@@ -637,6 +652,7 @@
       if (a === "stop") qAudioStop();
       return;
     }
+    if (Q.cfg && st.route === "quran" && !e.target.closest("#qTop")) { Q.cfg = false; var cf0 = $("#qCfg"), cb0 = $(".qb-cfg-btn"); if (cf0) cf0.hidden = true; if (cb0) cb0.setAttribute("aria-expanded", "false"); }
     if (!q || !Q.s || st.route !== "quran") return;
     var s = Q.s, k = q.dataset.q;
     if (k === "retry") qInit();
@@ -644,9 +660,10 @@
     if (k === "play") qPlay(Q.keys[0]);
     if (k === "playone") qPlay(q.closest(".ayah").dataset.key);
     if (k === "tf") openTafsir(q.closest(".ayah"), true);
-    if (k === "trBn" || k === "trEn") { s[k] = !s[k]; q.setAttribute("aria-pressed", String(s[k])); $$('.ayah [data-tr="' + (k === "trBn" ? "bn" : "en") + '"]').forEach(function (t) { t.hidden = !s[k]; }); }
+    if (k === "trBn" || k === "trEn") { s[k] = !s[k]; $$('[data-q="' + k + '"]').forEach(function (b) { b.setAttribute("aria-pressed", String(s[k])); }); $$('.ayah [data-tr="' + (k === "trBn" ? "bn" : "en") + '"]').forEach(function (t) { t.hidden = !s[k]; }); }
     if (k === "tafAll") { s.tafAll = !s.tafAll; drawTop(); $$(".ayah").forEach(function (a) { if (s.tafAll) openTafsir(a); else $(".tf", a).hidden = true; }); }
-    if (k === "size") { s.size = (s.size + 1) % 5; document.documentElement.style.setProperty("--qsize", [1.6, 1.85, 2.1, 2.45, 2.8][s.size] + "rem"); }
+    if (k === "cfg") { Q.cfg = !Q.cfg; var cf = $("#qCfg"); if (cf) cf.hidden = !Q.cfg; q.setAttribute("aria-expanded", String(!!Q.cfg)); return; }
+    if (k === "size") { s.size = (s.size + 1) % 5; var sz = $(".qb-size span"); if (sz) sz.textContent = digits(s.size + 1) + "/৫"; document.documentElement.style.setProperty("--qsize", [1.6, 1.85, 2.1, 2.45, 2.8][s.size] + "rem"); }
     if (k === "go") { s.n = +q.dataset.to; qAudioStop(); loadPart(true); drawTop(); window.scrollTo({ top: 0 }); }
     qsave(s);
   });
