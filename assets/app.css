@@ -2625,3 +2625,70 @@ html[data-theme=dark] .tr-pin{background:rgba(11,43,38,.9);color:#fff;border-col
 .tr-pin{font-size:.76rem;padding-block:4px}.tr-pin i{width:22px;height:22px;font-size:.72rem}
 .tr-pin{backdrop-filter:none;-webkit-backdrop-filter:none;will-change:transform;transition:background .2s,color .2s,opacity .25s}
 .sf-s{will-change:auto}.sf-s.vis{will-change:opacity,transform}
+
+/* ===== v30 · home page on phones: calmer, shorter, one idea per screen ===== */
+@media (max-width:640px){
+  html.r-home .section{padding-block:clamp(26px,7vw,34px)}
+  html.r-home .section.tight{padding-block:20px}
+  html.r-home .sec-head{margin-bottom:12px}
+  html.r-home .h-section{font-size:1.42rem;line-height:1.35}
+  html.r-home .eyebrow{font-size:.74rem;margin-bottom:4px}
+  /* hero: one strong message, one primary action (donate lives in the sticky bar) */
+  html.r-home .hero-photo{min-height:min(78svh,600px)}
+  html.r-home .hero-photo h1{font-size:2.15rem}
+  html.r-home .hero-photo .lead{font-size:.98rem;line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  html.r-home .hero-photo .ctas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+  html.r-home .hero-photo .ctas .btn{min-height:46px;padding:10px 12px;font-size:.9rem;justify-content:center}
+  html.r-home .hero-photo .ctas .btn.gold{display:none}
+  html.r-home .hero-photo .hero-foot{margin-top:18px}
+  /* prayer times: one slim line, times scroll sideways */
+  html.r-home .pt-strip{grid-template-columns:1fr auto;gap:8px 12px;padding:12px 14px;margin-top:12px}
+  html.r-home .pt-strip .now small[data-pt-loc]{display:none}
+  html.r-home .pt-strip .now b{font-size:1.08rem}
+  html.r-home .pt-strip .times{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;grid-column:1/-1}
+  html.r-home .pt-strip .times::-webkit-scrollbar{display:none}
+  html.r-home .pt-strip .times div{flex:0 0 auto;min-width:74px;padding:6px 8px;border:1px solid var(--line)}
+  html.r-home .pt-strip .times b{font-size:.9rem}
+  /* impact: the big headline card, then the numbers as a swipeable strip */
+  html.r-home .im-grid{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(18px * -1);padding:2px 18px 6px}
+  html.r-home .im-grid::-webkit-scrollbar{display:none}
+  html.r-home .im-hero{flex:0 0 86%;min-height:0;scroll-snap-align:start}
+  html.r-home .im-hero ul{display:none}
+  html.r-home .im-t{flex:0 0 46%;scroll-snap-align:start;padding:14px}
+  html.r-home .im-build,html.r-home .im-since{display:none}
+  /* about: the pillars repeat the hero line, so phones get the short story only */
+  html.r-home .intro-r{display:none}
+  html.r-home .intro-l p.muted{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  html.r-home .vq-ar{font-size:1.32rem;line-height:2}
+  html.r-home .vq-c{padding:20px 18px}
+  /* what's on: the event plus two quick links */
+  html.r-home .now-list .now-c:nth-child(n+3){display:none}
+  /* institutions, construction updates: swipe instead of a long stack */
+  html.r-home .inst-row,html.r-home .update{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(18px * -1);padding:2px 18px 6px}
+  html.r-home .inst-row::-webkit-scrollbar,html.r-home .update::-webkit-scrollbar{display:none}
+  html.r-home .inst-c{flex:0 0 62%;scroll-snap-align:start}
+  html.r-home .inst-c p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  html.r-home .upd{flex:0 0 86%;scroll-snap-align:start}
+  html.r-home .upd .ph{height:180px}
+  /* why it matters: four points as a tidy 2×2 */
+  html.r-home .sa-r{grid-template-columns:1fr 1fr;gap:8px}
+  html.r-home .sa-p{flex-direction:column;gap:6px;padding:12px}
+  html.r-home .sa-p>div>:not(b){display:none}
+  html.r-home .sa-p b{font-size:.9rem;line-height:1.35}
+  html.r-home .sa-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  html.r-home .sa-big b{font-size:2.4rem;line-height:1}
+  html.r-home .sa-big span{font-size:1rem}
+  html.r-home .sa-l>p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  /* recent activity: three is enough on a phone */
+  html.r-home .acts .act:nth-child(n+4){display:none}
+  /* chairman: shorter photo and message */
+  html.r-home .split.rev .photo{aspect-ratio:auto!important;height:240px}
+  html.r-home .split.rev .photo img{height:100%;width:100%;object-fit:cover;object-position:50% 25%}
+  html.r-home .split.rev .lead{font-size:.98rem;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+  html.r-home .ht-txt p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  html.r-home .join-band,html.r-home .trans-band,html.r-home .donate-band{padding:20px}
+  /* footer: two columns of links instead of one long list */
+  .footer .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 16px}
+  .footer .cols>:first-child,.footer .cols>:last-child{grid-column:1/-1}
+  .footer .cols li a{font-size:.9rem}
+}
