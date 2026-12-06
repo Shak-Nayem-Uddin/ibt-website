@@ -6483,7 +6483,7 @@
    {
     "id": "taibah-tower",
     "status": "proposed",
-    "image": "img/bld-taibah-tower.svg",
+    "image": "img/gen-taibah.webp",
     "color": "#B9A6D9",
     "name": {
      "bn": "তাইবাহ একাডেমি টাওয়ার",
@@ -6529,7 +6529,7 @@
       "icon": "museum"
      }
     ],
-    "illustrative": false
+    "illustrative": true
    }
   ],
   "filmYoutube": "vOD1Qq039JE"
