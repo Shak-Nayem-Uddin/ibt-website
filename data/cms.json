@@ -188,7 +188,7 @@
       "kind": "photo"
      },
      {
-      "image": "img/training-active-1.webp",
+      "image": "",
       "caption": {
        "bn": "সক্রিয় শিক্ষণ পদ্ধতি প্রশিক্ষণ",
        "en": "Active-learning training",
@@ -512,7 +512,7 @@
      ]
     }
    },
-   "at": "2026-11-24T03:13:04.899Z",
+   "at": "2026-12-08T09:57:56.831Z",
    "by": "gh:Shak-Nayem-Uddin"
   },
   "chairman": {
@@ -1466,6 +1466,16 @@
      "by": "gh:Shak-Nayem-Uddin",
      "action": "publish",
      "key": "settings"
+    }
+   ]
+  },
+  "2026-12-08": {
+   "entries": [
+    {
+     "at": "2026-12-08T09:57:57.349Z",
+     "by": "gh:Shak-Nayem-Uddin",
+     "action": "publish",
+     "key": "home"
     }
    ]
   }
