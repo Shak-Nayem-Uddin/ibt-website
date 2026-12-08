@@ -1,0 +1,40 @@
+{
+ "name": "Imam Bukhari Trust · ইমাম বুখারী ট্রাস্ট",
+ "short_name": "IBT",
+ "description": "Islamic education, Dawah, the Imam Bukhari Jame Masjid Complex and social welfare — Dhaka, Bangladesh.",
+ "lang": "bn",
+ "dir": "ltr",
+ "start_url": "/ibt-website/",
+ "scope": "/ibt-website/",
+ "display": "standalone",
+ "background_color": "#F2F9F4",
+ "theme_color": "#0E1412",
+ "icons": [
+  {
+   "src": "img/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "img/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "দান করুন",
+   "url": "/ibt-website/donate/"
+  },
+  {
+   "name": "নামাজের সময়",
+   "url": "/ibt-website/prayer/"
+  },
+  {
+   "name": "আল-কুরআন",
+   "url": "/ibt-website/quran/"
+  }
+ ]
+}

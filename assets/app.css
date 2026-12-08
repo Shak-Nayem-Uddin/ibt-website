@@ -2769,3 +2769,22 @@ html[data-theme=dark] .tr-pin{background:rgba(11,43,38,.9);color:#fff;border-col
   /* keep content clear of the sticky donate bar */
   #main{padding-bottom:16px}
 }
+
+/* ===== v33 · every device: iPhone notch/landscape, no zoom-on-tap, tablets ===== */
+.wrap{padding-left:max(clamp(18px,4vw,36px),env(safe-area-inset-left));padding-right:max(clamp(18px,4vw,36px),env(safe-area-inset-right))}
+@media (pointer:coarse){input,select,textarea,.input{font-size:max(16px,1em)!important}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,summary,[role=button]{-webkit-tap-highlight-color:rgba(35,83,71,.12);touch-action:manipulation}
+img{max-width:100%;height:auto}
+/* tablets in portrait (iPad mini/Air/Pro): one verse card, calmer rhythm */
+@media (min-width:641px) and (max-width:1024px){
+  .vq.two>.vq-c~.vq-c,.vq.two>.vq-div{display:none}
+  .vq-sec~.vq-sec{display:none}
+  .vq.two{grid-template-columns:1fr}
+  .section{padding-block:clamp(32px,5vw,48px)}
+}
+/* phones held sideways: short screens */
+@media (max-height:500px) and (orientation:landscape){
+  .hero-photo,.ph-hero{min-height:420px}
+  .sf-chs h1,.sf-chs h2{font-size:1.6rem}
+}

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="bn" dir="ltr" data-theme="dark">
+<head>
+<base href="/ibt-website/">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OQ4BX7TcOowTyDLOBMFd+HbyBRhKCkPXi5cLp8wD7WU=' 'sha256-xFHYQ31nJJxLZ/rO9gcu2yJh8KG9jro9jYxchA9ny4E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.quran.com https://script.google.com https://script.googleusercontent.com; media-src 'self' blob: https://verses.quran.com https://*.quran.com https://*.qurancdn.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://www.facebook.com https://web.facebook.com https://www.google.com https://maps.google.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://docs.google.com https://script.google.com; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1412">
+<meta name="description" content="হালাল ব্যবসা প্রশিক্ষণ, পুনর্বাসন ও ব্যবসায় যাকাত ব্যবস্থাপনা।">
+<meta property="og:title" content="আর্থিক ক্ষমতায়ন ও হালাল অর্থনীতি · ইমাম বুখারী ট্রাস্ট">
+<meta property="og:description" content="হালাল ব্যবসা প্রশিক্ষণ, পুনর্বাসন ও ব্যবসায় যাকাত ব্যবস্থাপনা।">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shak-nayem-uddin.github.io/ibt-website/init-economy/">
+<meta property="og:image" content="https://shak-nayem-uddin.github.io/ibt-website/img/og-cover.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Imam Bukhari Trust">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shak-nayem-uddin.github.io/ibt-website/img/og-cover.jpg">
+<link rel="canonical" href="https://shak-nayem-uddin.github.io/ibt-website/init-economy/">
+<link rel="icon" href="img/logo-color-mark.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="apple-mobile-web-app-title" content="IBT">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:locale" content="bn_BD"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="ar_AR">
+<link rel="alternate" hreflang="bn" href="https://shak-nayem-uddin.github.io/ibt-website/"><link rel="alternate" hreflang="x-default" href="https://shak-nayem-uddin.github.io/ibt-website/">
+<title>আর্থিক ক্ষমতায়ন ও হালাল অর্থনীতি · ইমাম বুখারী ট্রাস্ট</title>
+<script>
+  // Set theme & language before first paint (no flash of the wrong theme)
+  (function(){try{var t=localStorage.getItem("ibt_theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("ibt_lang")||"bn";document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";if(sessionStorage.getItem("ibt_seen"))document.documentElement.classList.add("seen");sessionStorage.setItem("ibt_seen","1")}catch(e){}})();
+</script>
+<link rel="preload" href="fonts/kalpurush.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="data/content.json?v=10.5" as="fetch" crossorigin>
+<style>
+#intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 45%,#F2F9F4,#DAF1DE);transition:opacity .45s ease,visibility .45s;animation:inGone .45s 1.9s ease forwards}
+@keyframes inGone{to{opacity:0;visibility:hidden}}
+html.seen #intro{display:none}
+[data-theme="dark"] #intro{background:radial-gradient(70% 60% at 50% 45%,#17332B,#0E1412)}
+#intro.out{opacity:0;visibility:hidden}
+#intro .in-stage{display:grid;justify-items:center;gap:22px;perspective:900px}
+#intro .in-halo{position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(142,182,155,.55),rgba(142,182,155,0) 65%);filter:blur(6px);animation:inHalo 1.6s ease-out both}
+.in-logo{position:relative;width:132px;height:132px;transform-style:preserve-3d;animation:inLogo 1.5s cubic-bezier(.2,.8,.2,1) both}
+.in-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backface-visibility:visible;filter:drop-shadow(0 14px 22px rgba(5,31,32,.28))}
+.in-logo .lw,[data-theme="dark"] .in-logo .lc{display:none}[data-theme="dark"] .in-logo .lw{display:block}
+#intro .in-name{display:grid;justify-items:center;gap:2px;animation:inName .9s .75s ease both;color:#163832;font-family:Kalpurush,"Hind Siliguri",sans-serif}
+[data-theme="dark"] #intro .in-name{color:#DAF1DE}
+#intro .in-name b{font-size:1.5rem;letter-spacing:.01em}#intro .in-name span{font:600 .78rem/1 system-ui,sans-serif;letter-spacing:.28em;text-transform:uppercase;opacity:.65}
+@keyframes inLogo{0%{transform:scale(.18) rotateY(-300deg) rotateX(18deg);opacity:0}55%{opacity:1}80%{transform:scale(1.06) rotateY(12deg) rotateX(0)}100%{transform:scale(1) rotateY(0)}}
+@keyframes inHalo{0%{transform:scale(.2);opacity:0}60%{opacity:1}100%{transform:scale(1);opacity:.8}}
+@keyframes inName{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#ptrans{position:fixed;inset:0;z-index:9998;display:grid;place-items:center;pointer-events:none;opacity:0;background:color-mix(in srgb,var(--bg,#F5FAF6) 72%,transparent);backdrop-filter:blur(4px);transition:opacity .25s}
+#ptrans.on{opacity:1}
+#ptrans .in-logo.sm{width:64px;height:64px;animation:none}
+#ptrans.on .in-logo.sm{animation:pSpin .9s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes pSpin{0%{transform:perspective(500px) rotateY(0) scale(.82)}50%{transform:perspective(500px) rotateY(180deg) scale(1)}100%{transform:perspective(500px) rotateY(360deg) scale(.82)}}
+@media (prefers-reduced-motion:reduce){.in-logo,#intro .in-halo,#intro .in-name{animation:none!important}#ptrans{display:none}}
+</style>
+<link rel="stylesheet" href="assets/app.css?v=10.5">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NGO","@id":"https://shak-nayem-uddin.github.io/ibt-website/#org","name":"Imam Bukhari Trust","alternateName":["IBT","ইমাম বুখারী ট্রাস্ট","وقف الإمام البخاري"],"url":"https://shak-nayem-uddin.github.io/ibt-website/","logo":"https://shak-nayem-uddin.github.io/ibt-website/img/logo-color.png","image":"https://shak-nayem-uddin.github.io/ibt-website/img/og-cover.jpg","description":"Research-based Islamic education, Dawah, the Imam Bukhari Jame Masjid Complex and social welfare in Dhaka, Bangladesh, guided by the Qur'an and authentic Sunnah.","foundingDate":"2017-10-01","areaServed":"Bangladesh","address":{"@type":"PostalAddress","streetAddress":"House 17 (1st Floor), Road 6/A, Sector 5, Uttara","addressLocality":"Dhaka","postalCode":"1230","addressCountry":"BD"},"email":"bukharimasjid.bd@gmail.com","telephone":"+8801852808554","contactPoint":[{"@type":"ContactPoint","contactType":"customer support","telephone":"+8801852808554","availableLanguage":["Bengali","English","Arabic"]},{"@type":"ContactPoint","contactType":"customer support","telephone":"+8801898940943","availableLanguage":["Bengali"]}],"sameAs":["https://www.facebook.com/imambukharitrustbd","https://www.youtube.com/channel/UCm8It2AWLRt3N22-fL89K_w","https://www.youtube.com/@kulliyatulquranbd","https://www.imambukharitrust.com/"]},{"@type":"WebSite","@id":"https://shak-nayem-uddin.github.io/ibt-website/#site","name":"Imam Bukhari Trust","alternateName":"ইমাম বুখারী ট্রাস্ট","url":"https://shak-nayem-uddin.github.io/ibt-website/","inLanguage":["bn","en","ar"],"publisher":{"@id":"https://shak-nayem-uddin.github.io/ibt-website/#org"}}]}</script>
+<noscript><style>#intro{display:none}.rv{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+<div id="intro" aria-hidden="true"><div class="in-stage"><div class="in-halo"></div><div class="in-logo"><img class="lc" src="img/logo-color-mark.png" alt=""><img class="lw" src="img/logo-mark.png" alt=""></div><div class="in-name"><b>ইমাম বুখারী ট্রাস্ট</b><span>Imam Bukhari Trust</span></div></div></div>
+<div id="ptrans" aria-hidden="true"><div class="in-logo sm"><img class="lc" src="img/logo-color-mark.png" alt=""><img class="lw" src="img/logo-mark.png" alt=""></div></div>
+<a class="skip" href="#main">Skip to content</a>
+<div id="chrome-top"></div>
+<script>if(!location.hash)history.replaceState(null,"",document.baseURI+"#init-economy");</script>
+<main id="main" tabindex="-1"><section class="ph-hero pg-hero"><img class="ph-bg" src="img/program-corporate.webp" alt="" fetchpriority="high"><div class="wrap ph-in"><span class="ph-ic"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="d" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z"></path><circle cx="12" cy="12" r="9"></circle><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6.5V8M12 16v1.5"></path></svg></span><nav class="crumbs" aria-label="Breadcrumb"><a href="./">হোম</a><span>/</span><a href="activities/">আমাদের কার্যক্রম</a><span>/</span><a href="activity-research/">গবেষণা</a><span>/</span><span>আর্থিক ক্ষমতায়ন ও হালাল অর্থনীতি</span></nav><div class="eyebrow">গবেষণা</div><h1 class="h-display">আর্থিক ক্ষমতায়ন ও হালাল অর্থনীতি</h1><p class="lead">হালাল ব্যবসা প্রশিক্ষণ, পুনর্বাসন ও ব্যবসায় যাকাত ব্যবস্থাপনা।</p><div class="ctas"><button type="button" class="btn light lg" data-give="dawah" data-label="আর্থিক ক্ষমতায়ন ও হালাল অর্থনীতি"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="d" d="M12 20.5S3.5 15.3 3.5 9.2A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.6c0 6.1-8.5 11.3-8.5 11.3z"></path><path d="M12 20.5S3.5 15.3 3.5 9.2A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.6c0 6.1-8.5 11.3-8.5 11.3z"></path></svg>দান করুন</button><a class="btn on-dark lg" href="register/">রেজিস্ট্রেশন<svg class="i flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div></div></section><section class="section"><div class="wrap pg-layout"><div class="pg-main"><div class="prose pg-about"><p class="pg-lead">হালাল ব্যবসা গড়ে তুলতে প্রশিক্ষণ ও পরামর্শ, পুনর্বাসনের ব্যবস্থা, এবং কর্মশালার মাধ্যমে ব্যবসায়িক প্রতিষ্ঠানগুলোকে যাকাত ব্যবস্থাপনা ও সম্পদ-পরিশুদ্ধিতে দিকনির্দেশনা দেওয়া হয়।</p></div><h2 class="h-section pg-h2">ছবিতে</h2><div class="pg-gal"><button type="button" class="pg-g big" data-lightbox="img/program-corporate.webp" aria-label="আর্থিক ক্ষমতায়ন ও হালাল অর্থনীতি · ছবি 1"><img src="img/program-corporate.webp" alt="" loading="lazy"></button><button type="button" class="pg-g" data-lightbox="img/sunnah-conference-2024.webp" aria-label="আর্থিক ক্ষমতায়ন ও হালাল অর্থনীতি · ছবি 2"><img src="img/sunnah-conference-2024.webp" alt="" loading="lazy"></button><button type="button" class="pg-g" data-lightbox="img/event-screen.webp" aria-label="আর্থিক ক্ষমতায়ন ও হালাল অর্থনীতি · ছবি 3"><img src="img/event-screen.webp" alt="" loading="lazy"></button><button type="button" class="pg-g" data-lightbox="img/scholars-visit-group.webp" aria-label="আর্থিক ক্ষমতায়ন ও হালাল অর্থনীতি · ছবি 4"><img src="img/scholars-visit-group.webp" alt="" loading="lazy"></button><button type="button" class="pg-g" data-lightbox="img/scholars-visit.webp" aria-label="আর্থিক ক্ষমতায়ন ও হালাল অর্থনীতি · ছবি 5"><img src="img/scholars-visit.webp" alt="" loading="lazy"></button></div></div><aside class="pg-aside"><div class="give pg-give"><h3>এই কাজে দান করুন</h3><p class="faint" style="margin:0">আর্থিক ক্ষমতায়ন ও হালাল অর্থনীতি <span class="pg-fund">· দাওয়াহ ও গবেষণা</span></p><div class="amts"><button type="button" data-qg="500" aria-pressed="false">৳৫০০</button><button type="button" data-qg="1000" aria-pressed="true">৳১,০০০</button><button type="button" data-qg="5000" aria-pressed="false">৳৫,০০০</button><button type="button" data-qg="10000" aria-pressed="false">৳১০,০০০</button></div><button class="btn primary lg block" data-qg-go="dawah" data-label="আর্থিক ক্ষমতায়ন ও হালাল অর্থনীতি" data-img="img/program-corporate.webp"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="d" d="M12 20.5S3.5 15.3 3.5 9.2A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.6c0 6.1-8.5 11.3-8.5 11.3z"></path><path d="M12 20.5S3.5 15.3 3.5 9.2A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.6c0 6.1-8.5 11.3-8.5 11.3z"></path></svg>এখনই দান করুন<svg class="i flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button><p class="faint pg-give-n">এই পেজ থেকেই বিকাশ, নগদ, রকেট বা ব্যাংকে দান করতে পারবেন।</p></div></aside></div></section><section class="section tight"><div class="wrap"><div class="sec-head"><div><span class="eyebrow">YouTube</span><h2 class="h-section">সংশ্লিষ্ট ভিডিও</h2></div><a class="btn sm" href="media/">ভিডিও<svg class="i flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div><div class="grid g4 pg-vids"><button class="vcard" type="button" data-play="F3VR1rn3TQo" data-title="সুন্নাহ কনফারেন্স বাংলাদেশ ২০২৪ এ আগত অতিথিদের ইমাম বুখারী ট্রাস্ট নিয়ে কিছু মন্তব্য"><div class="vthumb"><img loading="lazy" src="https://i.ytimg.com/vi/F3VR1rn3TQo/mqdefault.jpg" alt=""><div class="pl"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"></path></svg></div><div class="vt"><span></span><span>নভেম্বর ২০২৫</span></div></div><div class="t">সুন্নাহ কনফারেন্স বাংলাদেশ ২০২৪ এ আগত অতিথিদের ইমাম বুখারী ট্রাস্ট নিয়ে কিছু মন্তব্য</div><div class="s">Imam Bukhari Trust</div></button><button class="vcard" type="button" data-play="OS7CUfvbQnA" data-title="সুন্নাহ কনফারেন্স বাংলাদেশ ২০২৪"><div class="vthumb"><img loading="lazy" src="https://i.ytimg.com/vi/OS7CUfvbQnA/mqdefault.jpg" alt=""><div class="pl"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"></path></svg></div><div class="vt"><span></span><span>নভেম্বর ২০২৫</span></div></div><div class="t">সুন্নাহ কনফারেন্স বাংলাদেশ ২০২৪</div><div class="s">Imam Bukhari Trust</div></button><button class="vcard" type="button" data-play="J0WR-qV5Omg" data-title="সুন্নাহ কনফারেন্স বাংলাদেশ ২০২৪"><div class="vthumb"><img loading="lazy" src="https://i.ytimg.com/vi/J0WR-qV5Omg/mqdefault.jpg" alt=""><div class="pl"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"></path></svg></div><div class="vt"><span></span><span>৬ জানুয়ারি, ২০২৫</span></div></div><div class="t">সুন্নাহ কনফারেন্স বাংলাদেশ ২০২৪</div><div class="s">Kulliyatul Quran BD</div></button><button class="vcard" type="button" data-play="kmiBO4MbBsc" data-title="&quot; কুল্লিয়াতুল কুরআনিল কারীম &quot; বিশুদ্ধ ধারার একটি উচ্চতর ইসলামী শিক্ষা, প্রশিক্ষণ ও গবেষণা প্রতিষ্ঠান"><div class="vthumb"><img loading="lazy" src="https://i.ytimg.com/vi/kmiBO4MbBsc/mqdefault.jpg" alt=""><div class="pl"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"></path></svg></div><div class="vt"><span></span><span>নভেম্বর ২০২২</span></div></div><div class="t">" কুল্লিয়াতুল কুরআনিল কারীম " বিশুদ্ধ ধারার একটি উচ্চতর ইসলামী শিক্ষা, প্রশিক্ষণ ও গবেষণা প্রতিষ্ঠান</div><div class="s">Kulliyatul Quran BD</div></button></div></div></section></main>
+<div id="chrome-bottom"></div>
+<div class="drawer" id="drawer"><div class="scrim"></div><div class="panel glass dense"></div></div>
+<div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search"><div class="box glass dense"><input class="input" id="searchInput" type="search" autocomplete="off" placeholder="Search…"><div class="res" id="searchRes"></div></div></div>
+<div class="story" id="story" role="dialog" aria-modal="true" aria-hidden="true"></div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true"></div>
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Video"></div>
+<div class="mdonate" id="mdonate"></div>
+<div class="toast glass dense" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/config.js?v=10.5"></script>
+<script src="assets/gas.js?v=10.5"></script>
+<script src="assets/gh.js?v=10.5"></script>
+<script src="assets/scene3d.js?v=10.5"></script>
+<script src="assets/app.js?v=10.5"></script>
+<script src="assets/icons2.js?v=10.5"></script>
+<script src="assets/pages.js?v=10.5"></script>
+<script src="assets/extras.js?v=10.5"></script>
+<script src="assets/ask.js?v=10.5"></script>
+<script src="assets/v8.js?v=10.5"></script><script src="assets/v11.js?v=10.5"></script>
+<script src="assets/v12.js?v=10.5"></script>
+<script src="assets/v13.js?v=10.5"></script>
+<script src="assets/v14.js?v=10.5"></script>
+<script src="assets/v15.js?v=10.5"></script>
+<script src="assets/assist.js?v=10.5"></script>
+<script src="assets/rooms3d.js?v=10.5"></script>
+<script src="assets/flight.js?v=10.5"></script>
+<script src="assets/tour.js?v=10.5"></script>
+<script src="assets/admin.js?v=10.5"></script>
+<script src="assets/admin_i18n_dict.js?v=10.5"></script>
+<script src="assets/admin_i18n.js?v=10.5"></script>
+</body>
+</html>

@@ -641,6 +641,8 @@
     var m = h.match(/^(inst|project|init|news|reg|fund)-(.+)$/);
     if (m) html = (m[1] === "news" ? P.newsItem : P[m[1]])(m[2]);
     else html = (P[h] || P.notfound)();
+    // pictures below the first screen wait until the reader scrolls near them (much lighter first load on phones)
+    var nimg = 0; html = String(html).replace(/<img\b(?![^>]*\bloading=)([^>]*)>/g, function (m, rest) { return ++nimg <= 3 ? m : "<img loading=\"lazy\" decoding=\"async\"" + rest + ">"; });
     var main = $("#main"); main.innerHTML = html;
     $$(".ng").forEach(function (g) { g.classList.toggle("active", !!$$(".ng-menu a", g).filter(function (x) { var n = x.dataset.nav; return h === n || (n !== "transparency" && h.indexOf(n + "-") === 0); }).length); });
     $$(".nav a, .more-menu a").forEach(function (a) { a.classList.toggle("active", h.indexOf(a.dataset.nav) === 0 || (a.dataset.nav === "institutions" && h.indexOf("inst-") === 0) || (a.dataset.nav === "projects" && h.indexOf("project-") === 0) || (a.dataset.nav === "initiatives" && h.indexOf("init-") === 0) || (a.dataset.nav === "register" && h.indexOf("reg-") === 0)); });
@@ -824,7 +826,7 @@
   // a preloaded content.json can otherwise arrive while later scripts are still downloading
   var domReady = new Promise(function (res) { if (document.readyState !== "loading") res(); else document.addEventListener("DOMContentLoaded", res); });
   var vReq = fetch("data/videos.json?h=" + Math.floor(Date.now() / 36e5)).then(function (r) { return r.json(); }).then(function (d) { V = d || V; }, function () { });
-  fetch("data/content.json?v=10.4").then(function (r) { return r.json(); }).then(function (d) { return Promise.all([vReq, domReady]).then(function () { boot(d); }); }).catch(function () {
+  fetch("data/content.json?v=10.5").then(function (r) { return r.json(); }).then(function (d) { return Promise.all([vReq, domReady]).then(function () { boot(d); }); }).catch(function () {
     $("#main").innerHTML = '<div class="wrap section"><h1>Imam Bukhari Trust</h1><p>Content could not be loaded. Please refresh.</p></div>';
   });
 })();

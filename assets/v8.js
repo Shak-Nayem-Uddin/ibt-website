@@ -177,12 +177,13 @@
     document.title = title; meta("description", desc); meta("og:title", title, true); meta("og:description", desc, true); meta("twitter:card", "summary_large_image"); meta("twitter:title", title); meta("twitter:description", desc);
     var img = ($("#main .hero-photo img, #main .photo img, #main img") || {}).src; meta("og:image", img || BASE + "img/og-cover.jpg", true); meta("twitter:image", img || BASE + "img/og-cover.jpg");
     meta("og:locale", { bn: "bn_BD", en: "en_US", ar: "ar_AR" }[st.lang], true);
-    canonical(BASE + (route === "home" ? "" : STATIC.indexOf(route) > -1 ? route + "/" : "#" + route));
+    var NOPATH = ["admin", "notfound", "live", "initiatives", "welfare"], url = route === "home" ? BASE : NOPATH.indexOf(route) > -1 || /^init-(welfare|community|research|dawah)$/.test(route) ? BASE + "#" + route : BASE + route + "/";
+    canonical(url); meta("og:url", url, true);
     var r = route.indexOf("reg-") === 0 ? h.find(C().registrations || [], route.slice(4)) : null;
     ld("ld-event", r && r.type === "event" && r.closes ? { "@context": "https://schema.org", "@type": "Event", name: L(r.title), description: L(r.text), startDate: r.closes + "T06:30:00+06:00", eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode", eventStatus: "https://schema.org/EventScheduled", location: { "@type": "Place", name: L(r.venue), address: { "@type": "PostalAddress", addressCountry: "BD", addressRegion: "Dhaka" } }, image: [BASE + (r.image || "")], organizer: { "@type": "NGO", name: "Imam Bukhari Trust", url: BASE }, offers: r.formUrl ? { "@type": "Offer", url: r.formUrl, price: "0", priceCurrency: "BDT", availability: "https://schema.org/InStock" } : undefined } : null);
     var n = route.indexOf("news-") === 0 ? h.find(C().news || [], route.slice(5)) : null;
     ld("ld-article", n ? { "@context": "https://schema.org", "@type": "NewsArticle", headline: L(n.title), datePublished: String(n.date || ""), image: n.image ? [BASE + n.image] : undefined, publisher: { "@type": "NGO", name: "Imam Bukhari Trust" } } : null);
-    ld("ld-crumbs", route !== "home" ? { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: Uraw("nav_home"), item: BASE }, { "@type": "ListItem", position: 2, name: h1.trim() || route, item: BASE + "#" + route }] } : null);
+    ld("ld-crumbs", route !== "home" ? { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: Uraw("nav_home"), item: BASE }, { "@type": "ListItem", position: 2, name: h1.trim() || route, item: url }] } : null);
     // project dashboard + academic focus
     if (route === "project-ibjmc" || route === "academic-building") {
       if (!$("#dash")) { var at = $("#main .update") || $("#main section:nth-of-type(2)"); at = at && at.closest("section"); if (at) at.insertAdjacentHTML("afterend", dashboard()); else $("#main").insertAdjacentHTML("beforeend", dashboard()); }

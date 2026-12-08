@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CCRT5MgHpKjtkA8n9xE8g8ZxvYz9RBB3nJuFjr0MhwA=' 'sha256-xFHYQ31nJJxLZ/rO9gcu2yJh8KG9jro9jYxchA9ny4E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.quran.com https://script.google.com https://script.googleusercontent.com; media-src 'self' blob: https://verses.quran.com https://*.quran.com https://*.qurancdn.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://www.facebook.com https://web.facebook.com https://www.google.com https://maps.google.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://docs.google.com https://script.google.com; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1412">
 <meta name="description" content="ইমাম বুখারী ট্রাস্টের সাথে একই চেতনায় শিক্ষা, দাওয়াহ ও প্রকাশনায় কাজ করা প্রতিষ্ঠানসমূহ।">
 <meta property="og:title" content="সহযোগী প্রতিষ্ঠান · ইমাম বুখারী ট্রাস্ট">
@@ -19,6 +19,13 @@
 <meta name="twitter:image" content="https://shak-nayem-uddin.github.io/ibt-website/img/og-cover.jpg">
 <link rel="canonical" href="https://shak-nayem-uddin.github.io/ibt-website/sister-concerns/">
 <link rel="icon" href="img/logo-color-mark.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="apple-mobile-web-app-title" content="IBT">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:locale" content="bn_BD"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="ar_AR">
 <link rel="alternate" hreflang="bn" href="https://shak-nayem-uddin.github.io/ibt-website/"><link rel="alternate" hreflang="x-default" href="https://shak-nayem-uddin.github.io/ibt-website/">
 <title>সহযোগী প্রতিষ্ঠান · ইমাম বুখারী ট্রাস্ট</title>
 <script>
@@ -26,7 +33,7 @@
   (function(){try{var t=localStorage.getItem("ibt_theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("ibt_lang")||"bn";document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";if(sessionStorage.getItem("ibt_seen"))document.documentElement.classList.add("seen");sessionStorage.setItem("ibt_seen","1")}catch(e){}})();
 </script>
 <link rel="preload" href="fonts/kalpurush.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="data/content.json?v=10.4" as="fetch" crossorigin>
+<link rel="preload" href="data/content.json?v=10.5" as="fetch" crossorigin>
 <style>
 #intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 45%,#F2F9F4,#DAF1DE);transition:opacity .45s ease,visibility .45s;animation:inGone .45s 1.9s ease forwards}
 @keyframes inGone{to{opacity:0;visibility:hidden}}
@@ -51,8 +58,8 @@ html.seen #intro{display:none}
 @keyframes pSpin{0%{transform:perspective(500px) rotateY(0) scale(.82)}50%{transform:perspective(500px) rotateY(180deg) scale(1)}100%{transform:perspective(500px) rotateY(360deg) scale(.82)}}
 @media (prefers-reduced-motion:reduce){.in-logo,#intro .in-halo,#intro .in-name{animation:none!important}#ptrans{display:none}}
 </style>
-<link rel="stylesheet" href="assets/app.css?v=10.4">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"NGO","name":"Imam Bukhari Trust","alternateName":["IBT","ইমাম বুখারী ট্রাস্ট","وقف الإمام البخاري"],"url":"https://www.imambukharitrust.com/","foundingDate":"2017-10-01","address":{"@type":"PostalAddress","streetAddress":"House 17, Road 6/A, Sector 5, Uttara","addressLocality":"Dhaka","postalCode":"1230","addressCountry":"BD"},"email":"bukharimasjid.bd@gmail.com","sameAs":["https://www.facebook.com/imambukharitrustbd","https://www.youtube.com/channel/UCm8It2AWLRt3N22-fL89K_w","https://www.youtube.com/@kulliyatulquranbd"]}</script>
+<link rel="stylesheet" href="assets/app.css?v=10.5">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NGO","@id":"https://shak-nayem-uddin.github.io/ibt-website/#org","name":"Imam Bukhari Trust","alternateName":["IBT","ইমাম বুখারী ট্রাস্ট","وقف الإمام البخاري"],"url":"https://shak-nayem-uddin.github.io/ibt-website/","logo":"https://shak-nayem-uddin.github.io/ibt-website/img/logo-color.png","image":"https://shak-nayem-uddin.github.io/ibt-website/img/og-cover.jpg","description":"Research-based Islamic education, Dawah, the Imam Bukhari Jame Masjid Complex and social welfare in Dhaka, Bangladesh, guided by the Qur'an and authentic Sunnah.","foundingDate":"2017-10-01","areaServed":"Bangladesh","address":{"@type":"PostalAddress","streetAddress":"House 17 (1st Floor), Road 6/A, Sector 5, Uttara","addressLocality":"Dhaka","postalCode":"1230","addressCountry":"BD"},"email":"bukharimasjid.bd@gmail.com","telephone":"+8801852808554","contactPoint":[{"@type":"ContactPoint","contactType":"customer support","telephone":"+8801852808554","availableLanguage":["Bengali","English","Arabic"]},{"@type":"ContactPoint","contactType":"customer support","telephone":"+8801898940943","availableLanguage":["Bengali"]}],"sameAs":["https://www.facebook.com/imambukharitrustbd","https://www.youtube.com/channel/UCm8It2AWLRt3N22-fL89K_w","https://www.youtube.com/@kulliyatulquranbd","https://www.imambukharitrust.com/"]},{"@type":"WebSite","@id":"https://shak-nayem-uddin.github.io/ibt-website/#site","name":"Imam Bukhari Trust","alternateName":"ইমাম বুখারী ট্রাস্ট","url":"https://shak-nayem-uddin.github.io/ibt-website/","inLanguage":["bn","en","ar"],"publisher":{"@id":"https://shak-nayem-uddin.github.io/ibt-website/#org"}}]}</script>
 <noscript><style>#intro{display:none}.rv{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
@@ -61,7 +68,7 @@ html.seen #intro{display:none}
 <a class="skip" href="#main">Skip to content</a>
 <div id="chrome-top"></div>
 <script>if(!location.hash)history.replaceState(null,"",document.baseURI+"#sister-concerns");</script>
-<main id="main" tabindex="-1"><section class="page-hero"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#home">হোম</a><span>/</span><a href="#about">আমাদের সম্পর্কে</a><span>/</span><span>সহযোগী প্রতিষ্ঠান</span></nav><div class="eyebrow">আমাদের সম্পর্কে</div><h1 class="h-display rv in">সহযোগী প্রতিষ্ঠান</h1><p class="lead rv in" style="max-width:760px">ইমাম বুখারী ট্রাস্টের সাথে একই চেতনায় শিক্ষা, দাওয়াহ ও প্রকাশনায় কাজ করা প্রতিষ্ঠানসমূহ।</p></div></section><section class="section tight sisters"><div class="wrap"><div class="sc-grid"><article class="sc"><span class="sc-logo"><img src="img/logo-kq.png" alt="" loading="lazy"></span><div class="sc-b"><h3>কুল্লিয়াতুল কুরআনিল কারীম ওয়াদ-দিরাসাতিল ইসলামিয়্যাহ</h3><p class="muted">কুরআন ও সুন্নাহভিত্তিক উচ্চতর ইসলামী শিক্ষা: সানাবিয়্যাহ, কুল্লিয়্যাহ ও বিভিন্ন কোর্স।</p><div class="sc-l"><a class="btn sm primary" href="https://www.kulliyatulquran.com" target="_blank" rel="noopener"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>ওয়েবসাইট <span aria-hidden="true">↗</span></a><a class="btn sm" href="#inst-kulliyatul-quran">বিস্তারিত</a></div></div></article><article class="sc"><span class="sc-logo"><img src="img/logo-kq.png" alt="" loading="lazy"></span><div class="sc-b"><h3>কুল্লিয়াতুল কুরআন মডেল মাদরাসা</h3><p class="muted">শিশুদের জন্য কুরআন, আদব ও আধুনিক শিক্ষার সমন্বিত মাদরাসা।</p><div class="sc-l"><a class="btn sm primary" href="https://www.kulliyatulquran.com/p/kulliyatul-quran-model-madrasah" target="_blank" rel="noopener"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>ওয়েবসাইট <span aria-hidden="true">↗</span></a><a class="btn sm" href="#inst-model-madrasa">বিস্তারিত</a></div></div></article><article class="sc"><span class="sc-logo"><img src="img/logo-kq.png" alt="" loading="lazy"></span><div class="sc-b"><h3>কুল্লিয়াতুল কুরআন আফটার স্কুল</h3><p class="muted">স্কুলগামী শিক্ষার্থীদের জন্য তা'লীমুল কুরআন, হিফজ, তারবিয়াহ ও আরবি ভাষা।</p><div class="sc-l"><a class="btn sm primary" href="https://www.kulliyatulquran.com/p/kulliyatul-quran-after-school" target="_blank" rel="noopener"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>ওয়েবসাইট <span aria-hidden="true">↗</span></a><a class="btn sm" href="#inst-after-school">বিস্তারিত</a></div></div></article><article class="sc"><span class="sc-logo"><img src="img/logo-taibah-academy.png" alt="" loading="lazy"></span><div class="sc-b"><h3>তাইবাহ একাডেমি</h3><p class="muted">বাংলা ভাষায় বিশুদ্ধ ইসলামী জ্ঞান অর্জনের অনলাইন শিক্ষা প্ল্যাটফর্ম।</p><div class="sc-l"><a class="btn sm primary" href="https://taibahacademy.com" target="_blank" rel="noopener"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>ওয়েবসাইট <span aria-hidden="true">↗</span></a></div></div></article><article class="sc"><span class="sc-logo mono" aria-hidden="true"><b>ت</b><small>তাইবাহ পাবলিশার্স</small></span><div class="sc-b"><h3>তাইবাহ পাবলিশার্স</h3><p class="muted">ইসলামী বই প্রকাশনা ও অনলাইন লাইব্রেরি: কুরআন, তাফসীর, হাদীস ও অন্যান্য ইসলামী গ্রন্থ।</p><div class="sc-l"><a class="btn sm primary" href="https://taibahpublishers.com" target="_blank" rel="noopener"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>ওয়েবসাইট <span aria-hidden="true">↗</span></a></div></div></article></div></div></section></main>
+<main id="main" tabindex="-1"><section class="page-hero"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="./">হোম</a><span>/</span><a href="about/">আমাদের সম্পর্কে</a><span>/</span><span>সহযোগী প্রতিষ্ঠান</span></nav><div class="eyebrow">আমাদের সম্পর্কে</div><h1 class="h-display rv in">সহযোগী প্রতিষ্ঠান</h1><p class="lead rv in" style="max-width:760px">ইমাম বুখারী ট্রাস্টের সাথে একই চেতনায় শিক্ষা, দাওয়াহ ও প্রকাশনায় কাজ করা প্রতিষ্ঠানসমূহ।</p></div></section><section class="section tight sisters"><div class="wrap"><div class="sc-grid"><article class="sc"><span class="sc-logo"><img src="img/logo-kq.png" alt="" loading="lazy"></span><div class="sc-b"><h3>কুল্লিয়াতুল কুরআনিল কারীম ওয়াদ-দিরাসাতিল ইসলামিয়্যাহ</h3><p class="muted">কুরআন ও সুন্নাহভিত্তিক উচ্চতর ইসলামী শিক্ষা: সানাবিয়্যাহ, কুল্লিয়্যাহ ও বিভিন্ন কোর্স।</p><div class="sc-l"><a class="btn sm primary" href="https://www.kulliyatulquran.com" target="_blank" rel="noopener"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>ওয়েবসাইট <span aria-hidden="true">↗</span></a><a class="btn sm" href="inst-kulliyatul-quran/">বিস্তারিত</a></div></div></article><article class="sc"><span class="sc-logo"><img src="img/logo-kq.png" alt="" loading="lazy"></span><div class="sc-b"><h3>কুল্লিয়াতুল কুরআন মডেল মাদরাসা</h3><p class="muted">শিশুদের জন্য কুরআন, আদব ও আধুনিক শিক্ষার সমন্বিত মাদরাসা।</p><div class="sc-l"><a class="btn sm primary" href="https://www.kulliyatulquran.com/p/kulliyatul-quran-model-madrasah" target="_blank" rel="noopener"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>ওয়েবসাইট <span aria-hidden="true">↗</span></a><a class="btn sm" href="inst-model-madrasa/">বিস্তারিত</a></div></div></article><article class="sc"><span class="sc-logo"><img src="img/logo-kq.png" alt="" loading="lazy"></span><div class="sc-b"><h3>কুল্লিয়াতুল কুরআন আফটার স্কুল</h3><p class="muted">স্কুলগামী শিক্ষার্থীদের জন্য তা'লীমুল কুরআন, হিফজ, তারবিয়াহ ও আরবি ভাষা।</p><div class="sc-l"><a class="btn sm primary" href="https://www.kulliyatulquran.com/p/kulliyatul-quran-after-school" target="_blank" rel="noopener"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>ওয়েবসাইট <span aria-hidden="true">↗</span></a><a class="btn sm" href="inst-after-school/">বিস্তারিত</a></div></div></article><article class="sc"><span class="sc-logo"><img src="img/logo-taibah-academy.png" alt="" loading="lazy"></span><div class="sc-b"><h3>তাইবাহ একাডেমি</h3><p class="muted">বাংলা ভাষায় বিশুদ্ধ ইসলামী জ্ঞান অর্জনের অনলাইন শিক্ষা প্ল্যাটফর্ম।</p><div class="sc-l"><a class="btn sm primary" href="https://taibahacademy.com" target="_blank" rel="noopener"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>ওয়েবসাইট <span aria-hidden="true">↗</span></a></div></div></article><article class="sc"><span class="sc-logo mono" aria-hidden="true"><b>ت</b><small>তাইবাহ পাবলিশার্স</small></span><div class="sc-b"><h3>তাইবাহ পাবলিশার্স</h3><p class="muted">ইসলামী বই প্রকাশনা ও অনলাইন লাইব্রেরি: কুরআন, তাফসীর, হাদীস ও অন্যান্য ইসলামী গ্রন্থ।</p><div class="sc-l"><a class="btn sm primary" href="https://taibahpublishers.com" target="_blank" rel="noopener"><svg class="i " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>ওয়েবসাইট <span aria-hidden="true">↗</span></a></div></div></article></div></div></section></main>
 <div id="chrome-bottom"></div>
 <div class="drawer" id="drawer"><div class="scrim"></div><div class="panel glass dense"></div></div>
 <div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search"><div class="box glass dense"><input class="input" id="searchInput" type="search" autocomplete="off" placeholder="Search…"><div class="res" id="searchRes"></div></div></div>
@@ -70,26 +77,26 @@ html.seen #intro{display:none}
 <div class="player" id="player" role="dialog" aria-modal="true" aria-label="Video"></div>
 <div class="mdonate" id="mdonate"></div>
 <div class="toast glass dense" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/config.js?v=10.4"></script>
-<script src="assets/gas.js?v=10.4"></script>
-<script src="assets/gh.js?v=10.4"></script>
-<script src="assets/scene3d.js?v=10.4"></script>
-<script src="assets/app.js?v=10.4"></script>
-<script src="assets/icons2.js?v=10.4"></script>
-<script src="assets/pages.js?v=10.4"></script>
-<script src="assets/extras.js?v=10.4"></script>
-<script src="assets/ask.js?v=10.4"></script>
-<script src="assets/v8.js?v=10.4"></script><script src="assets/v11.js?v=10.4"></script>
-<script src="assets/v12.js?v=10.4"></script>
-<script src="assets/v13.js?v=10.4"></script>
-<script src="assets/v14.js?v=10.4"></script>
-<script src="assets/v15.js?v=10.4"></script>
-<script src="assets/assist.js?v=10.4"></script>
-<script src="assets/rooms3d.js?v=10.4"></script>
-<script src="assets/flight.js?v=10.4"></script>
-<script src="assets/tour.js?v=10.4"></script>
-<script src="assets/admin.js?v=10.4"></script>
-<script src="assets/admin_i18n_dict.js?v=10.4"></script>
-<script src="assets/admin_i18n.js?v=10.4"></script>
+<script src="assets/config.js?v=10.5"></script>
+<script src="assets/gas.js?v=10.5"></script>
+<script src="assets/gh.js?v=10.5"></script>
+<script src="assets/scene3d.js?v=10.5"></script>
+<script src="assets/app.js?v=10.5"></script>
+<script src="assets/icons2.js?v=10.5"></script>
+<script src="assets/pages.js?v=10.5"></script>
+<script src="assets/extras.js?v=10.5"></script>
+<script src="assets/ask.js?v=10.5"></script>
+<script src="assets/v8.js?v=10.5"></script><script src="assets/v11.js?v=10.5"></script>
+<script src="assets/v12.js?v=10.5"></script>
+<script src="assets/v13.js?v=10.5"></script>
+<script src="assets/v14.js?v=10.5"></script>
+<script src="assets/v15.js?v=10.5"></script>
+<script src="assets/assist.js?v=10.5"></script>
+<script src="assets/rooms3d.js?v=10.5"></script>
+<script src="assets/flight.js?v=10.5"></script>
+<script src="assets/tour.js?v=10.5"></script>
+<script src="assets/admin.js?v=10.5"></script>
+<script src="assets/admin_i18n_dict.js?v=10.5"></script>
+<script src="assets/admin_i18n.js?v=10.5"></script>
 </body>
 </html>
