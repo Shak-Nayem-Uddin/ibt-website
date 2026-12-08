@@ -2788,3 +2788,9 @@ img{max-width:100%;height:auto}
   .hero-photo,.ph-hero{min-height:420px}
   .sf-chs h1,.sf-chs h2{font-size:1.6rem}
 }
+
+/* ===== v34 · refresh in English/Arabic or on an inner page: no flash of the pre-rendered Bangla home ===== */
+html.prehide #main>*{visibility:hidden}
+html.prehide #main{position:relative;min-height:70vh}
+html.prehide #main::after{content:"";position:absolute;left:50%;top:min(30vh,240px);width:34px;height:34px;margin-left:-17px;border-radius:50%;border:3px solid var(--line,#d5e2da);border-top-color:var(--accent,#235347);animation:prespin .8s linear infinite;visibility:visible}
+@keyframes prespin{to{transform:rotate(360deg)}}
