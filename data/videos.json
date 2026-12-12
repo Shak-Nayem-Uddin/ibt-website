@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-11",
+"updated": "2026-12-12",
 "note": "approx = month estimated from YouTube's relative date; new videos are added automatically with exact dates.",
 "channels": [
 {
@@ -406,6 +406,15 @@
 }
 ],
 "videos": [
+{
+"id": "pZoogKCkl3M",
+"title": "সমকালীন মতবাদ বনাম ইসলামী আক্বীদা",
+"channel": "ibt",
+"kind": "video",
+"date": "2026-12-12",
+"approx": "2026-12",
+"playlists": []
+},
 {
 "id": "_-JnvEWGVm4",
 "title": "আমরা কেন নিজের ভুল দেখতে পাই না?",
