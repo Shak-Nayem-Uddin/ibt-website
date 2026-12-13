@@ -1,11 +1,17 @@
 {
-"updated": "2026-11-23",
+"updated": "2026-12-13",
 "note": "Curated YouTube playlists shown on the Q&A and Videos pages. tools/update_videos.py appends new public items from each playlist feed.",
 "lists": {
 "documentary": {
 "id": "PLPoR2UQBlssKI7PX0P50Z6R2UeFSBCKsr",
 "name": "IBT All Documentary",
 "items": [
+{
+"id": "xcg391mDGWU",
+"title": "পর্দার আড়ালের গল্প",
+"date": "2026-12-13",
+"len": ""
+},
 {
 "id": "ViHzrqAKvO8",
 "title": "ইমাম বুখারী ট্রাস্ট এর মসজিদ ও একাডেমিক ভবনের কার্যক্রম চলমান",
@@ -38,7 +44,7 @@
 },
 {
 "id": "9B083fiQVds",
-"title": "হকের দাওয়াতের প্রচারে আপনার অংশগ্রহণই হতে পারে চিরস্থায়ী কল্যাণ",
+"title": "হকের দাওয়াতের প্রচারে আপনার অংশগ্রহণই হতে পারে চিরস্থায়ী কল্যাণ",
 "date": "2025-05-12",
 "len": "2:45"
 },
@@ -68,7 +74,7 @@
 },
 {
 "id": "rXBsFhP9RgE",
-"title": "১৬ কোটি মুসলিমের জন্য আপনার দ্বায়িত্ব এবং ইসলামের পুনর্জাগরণে আপনার ভূমিকা | IBT",
+"title": "১৬ কোটি মুসলিমের জন্য আপনার দ্বায়িত্ব এবং ইসলামের পুনর্জাগরণে আপনার ভূমিকা | IBT",
 "date": "2025-03-20",
 "len": "6:33"
 },
@@ -104,7 +110,7 @@
 },
 {
 "id": "nFhHgGQfhPM",
-"title": "যে মহতী আহবান নিয়ে সব শাইখ একসাথে: ইমাম বুখারী ট্রাস্ট (Imam Bukhari Trust)",
+"title": "যে মহতী আহবান নিয়ে সব শাইখ একসাথে: ইমাম বুখারী ট্রাস্ট (Imam Bukhari Trust)",
 "date": "2024-03-20",
 "len": "9:38"
 }
