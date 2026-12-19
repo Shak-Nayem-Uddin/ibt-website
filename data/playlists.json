@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-13",
+"updated": "2026-12-19",
 "note": "Curated YouTube playlists shown on the Q&A and Videos pages. tools/update_videos.py appends new public items from each playlist feed.",
 "lists": {
 "documentary": {
@@ -120,6 +120,13 @@
 "id": "PLPoR2UQBlssIwEXGdNmCGMqx2MU7T6Ezv",
 "name": "Ask Dr Monzur E Elahi",
 "items": [
+{
+"id": "VPnJ5P-BF00",
+"title": "Ask Dr. Monzur E-Elahi (Episode-30)",
+"date": "2026-12-19",
+"len": "",
+"ep": 30
+},
 {
 "id": "PIHVcHXEEUY",
 "title": "Ask Dr. Monzur E-Elahi (Episode-29)",
